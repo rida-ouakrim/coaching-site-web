@@ -7276,6 +7276,16 @@ html[dir="rtl"] .about-media-img-wrap .media-badge {
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.gallery-card .gallery-img-wrap img.media-img-studio {
+  object-position: center 6%;
+  transform-origin: center top;
+}
+
+.gallery-card .gallery-img-wrap img.media-img-author {
+  object-position: center 30%;
+  transform-origin: center 30%;
+}
+
 .gallery-card:hover .gallery-img-wrap img {
   transform: scale(1.05);
 }
