@@ -737,6 +737,23 @@ function initScrollPerformanceManager() {
   window.addEventListener('resize', updateCachedHeight, { passive: true });
   window.addEventListener('load', updateCachedHeight, { passive: true });
 
+  // 4. Mobile Sticky Conversion Bar: smoothly slide away when footer/legal is in view (using IntersectionObserver)
+  if (mobileStickyBar && siteFooter && 'IntersectionObserver' in window) {
+    const footerObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          mobileStickyBar.classList.add('footer-in-view');
+        } else {
+          mobileStickyBar.classList.remove('footer-in-view');
+        }
+      });
+    }, {
+      rootMargin: '0px 0px -40px 0px',
+      threshold: 0.05
+    });
+    footerObserver.observe(siteFooter);
+  }
+
   const onScrollTick = () => {
     const scrollY = window.scrollY || document.documentElement.scrollTop;
 
@@ -761,16 +778,6 @@ function initScrollPerformanceManager() {
         backToTopBtn.classList.add('visible');
       } else {
         backToTopBtn.classList.remove('visible');
-      }
-    }
-
-    // 4. Mobile Sticky Conversion Bar: smoothly slide away when footer/legal is in view
-    if (mobileStickyBar && siteFooter) {
-      const footerRect = siteFooter.getBoundingClientRect();
-      if (footerRect.top < window.innerHeight - 60) {
-        mobileStickyBar.classList.add('footer-in-view');
-      } else {
-        mobileStickyBar.classList.remove('footer-in-view');
       }
     }
 
@@ -837,6 +844,7 @@ const I18N = {
   de: {
     // 1. Navigation
     nav_about: "Über Dr. Jamal",
+    nav_einblicke: "Einblicke",
     nav_method: "Die Methode",
     nav_content: "Coaching-Inhalte",
     nav_stories: "Erfolgsgeschichten",
@@ -895,14 +903,75 @@ const I18N = {
     about_quote: "Erst machen, dann verbessern. Denn Perfektionismus und das Wort 'irgendwann' lähmen nur.",
     about_btn_talk: "Direkt mit Dr. Jamal sprechen",
     about_btn_more: "Mehr über meinen Werdegang erfahren",
-    about_media_badge_books: "Publikationen & Bücher",
-    about_media_title_books: "Autor & Magazin-Herausgeber",
-    about_media_desc_books: "Dr. Jamal Bouassiria ist Herausgeber der renommierten Zeitschrift <em>„مجلة نجاح“</em> und Verfasser praxisnaher Ratgeber für Gründer und Migranten in Deutschland.",
-    about_media_btn_books: "📚 Meine Bücher entdecken ↗",
-    about_media_badge_studio: "Medien & Reichweite",
-    about_media_title_studio: "Eigenes Medienstudio & Video-PR",
-    about_media_desc_studio: "Mit eigener TV- und Medienproduktion (GAI Africa TV, Afripa Media Service) vermittelt Dr. Jamal fundiertes Know-how für digitale Sichtbarkeit und professionelle Positionierung.",
-    about_media_tag_studio: "Professionelle PR- & Studio-Expertise",
+
+    // 4. Galerie / Einblicke
+    gallery_kicker: "EINBLICKE",
+    gallery_title: "Menschen, Projekte, Erfolge",
+    gallery_subtitle: "Von Fußballstars bis zum eigenen Büro: ein Blick auf die Menschen, mit denen ich arbeite, und auf die Projekte, die wir in Deutschland und Marokko umgesetzt haben.",
+    gallery_badge_1: "PROMINENTE PARTNER",
+    gallery_title_1: "Gemeinsam mit Fußballstars",
+    gallery_desc_1: "Mit Claudio Pizarro (ehemaliger peruanischer Fußballspieler), Ailton (brasilianischer Fußballstar) und Nelson Valdez (ehemaliger paraguayischer Fußballspieler und Trainer).",
+    gallery_badge_2: "REFERENZEN",
+    gallery_title_2: "Referenzen mit bekannten Persönlichkeiten",
+    gallery_desc_2: "Wir arbeiten mit bekannten Persönlichkeiten wie Ailton zusammen und bringen ihre Reichweite in dein Business.",
+    gallery_badge_3: "PROMINENTE PARTNER",
+    gallery_title_3: "Mit Nelson Valdez",
+    gallery_desc_3: "Treffen mit Nelson Valdez, ehemaliger paraguayischer Fußballstar und Trainer.",
+    gallery_badge_4: "PROMINENTE PARTNER",
+    gallery_title_4: "Besuch bei Rafael Caetano de Araújo",
+    gallery_desc_4: "Der brasilianische Fußballspieler war unter anderem bei Hertha BSC und Borussia Mönchengladbach aktiv.",
+    gallery_badge_5: "REFERENZEN",
+    gallery_title_5: "Referenzen im Medizin-Bereich",
+    gallery_desc_5: "Auch Ärztinnen, Ärzte und Praxen aus dem Medizin-Bereich gehören zu unseren Kunden.",
+    gallery_badge_6: "NETZWERK & POLITIK",
+    gallery_title_6: "Treffen mit Cevdet Yılmaz",
+    gallery_desc_6: "Begegnung mit dem Vizepräsidenten der Türkei, Cevdet Yılmaz.",
+    gallery_badge_7: "MENTOR",
+    gallery_title_7: "Einladung bei meinem Mentor Dr. Ahmed Alami",
+    gallery_desc_7: "Beratertätigkeit und Austausch mit Dr. Ahmed Alami, ehemaliger Gesundheitsminister und Leibarzt der Königsfamilie von Marokko, Arzt sowie Gründer der Grünen Partei.",
+    gallery_badge_8: "WEITERBILDUNG",
+    gallery_title_8: "Mit Dirk Kreuter bei der Vertriebsoffensive",
+    gallery_desc_8: "Lernen von den Besten: Austausch mit Dirk Kreuter, einem der bekanntesten Vertriebstrainer im deutschsprachigen Raum.",
+    gallery_badge_9: "MEDIEN & NETZWERK",
+    gallery_title_9: "Mit Julien Backhaus",
+    gallery_desc_9: "Medienverleger und Herausgeber des Erfolg Magazins.",
+    gallery_badge_10: "WEITERBILDUNG",
+    gallery_title_10: "Weiterbildung bei Daniel Garofoli",
+    gallery_desc_10: "Von Daniel Garofoli, Immobilienunternehmer in Dubai, lerne ich, wie man international denkt und wächst.",
+    gallery_badge_11: "BILDUNG",
+    gallery_title_11: "Partnerschaft mit der Passion International University",
+    gallery_desc_11: "Afripa hat mit der Passion International University eine Partnerschaft geschlossen. Ziel: als Privatdozent zu arbeiten und einen Zweig an der Universität in Bremen zu eröffnen.",
+    gallery_badge_12: "ENGAGEMENT",
+    gallery_title_12: "Sponsor von Abderrahmane Ait Haddou",
+    gallery_desc_12: "Wir unterstützen den Marathonläufer Abderrahmane Ait Haddou als Sponsor.",
+    gallery_badge_13: "ENGAGEMENT",
+    gallery_title_13: "Ein IT-Projekt, das Menschen hilft",
+    gallery_desc_13: "Afripa Media engagiert sich für ein IT-Projekt, das Menschen in ärmeren Ländern unterstützen soll.",
+    gallery_badge_14: "FAMILIE",
+    gallery_title_14: "Mein Vater",
+    gallery_desc_14: "Geschäftsmann und Regionalpolitiker in Marokko. Von ihm habe ich früh gelernt, was Unternehmertum bedeutet.",
+    gallery_badge_15: "FAMILIENUNTERNEHMEN",
+    gallery_title_15: "Unser Familienunternehmen im Bausektor",
+    gallery_desc_15: "Unser Familienunternehmen im Bausektor in Marokko.",
+    gallery_badge_16: "BÜRO & TEAM",
+    gallery_title_16: "Unser Büro in Deutschland",
+    gallery_desc_16: "Hier arbeiten wir mit unserem Team an den Projekten unserer Kunden.",
+    gallery_badge_17: "BÜRO & TEAM",
+    gallery_title_17: "Praktikanten in unserem Büro in Deutschland",
+    gallery_desc_17: "Wir bilden Nachwuchs aus und geben jungen Menschen eine echte Chance.",
+    gallery_badge_18: "BÜRO & TEAM",
+    gallery_title_18: "Unser Büro in Marokko",
+    gallery_desc_18: "Unser Standort in Marokko, die Brücke zwischen Deutschland und Afrika.",
+    gallery_badge_19: "PUBLIKATIONEN & BÜCHER",
+    gallery_title_19: "Autor & Magazin-Herausgeber",
+    gallery_desc_19: "Dr. Jamal Bouassiria ist Herausgeber der renommierten Zeitschrift <em>„مجلة نجاح“</em> und Verfasser praxisnaher Ratgeber für Gründer und Migranten in Deutschland.",
+    gallery_btn_19: "📚 Meine Bücher entdecken ↗",
+    gallery_badge_20: "MEDIEN & REICHWEITE",
+    gallery_title_20: "Eigenes Medienstudio & Video-PR",
+    gallery_desc_20: "Mit eigener TV- und Medienproduktion (GAI Africa TV, Afripa Media Service) vermittelt Dr. Jamal fundiertes Know-how für digitale Sichtbarkeit und professionelle Positionierung.",
+    gallery_tag_20: "Professionelle PR- & Studio-Expertise",
+    gallery_cta_lead: "Du willst auch ein Teil davon werden?",
+    gallery_cta_btn: "Jetzt kostenloses Erstgespräch sichern",
 
     // 4. Die Methode (PDF Abschnitt 4)
     methode_tag: "Die Methode",
@@ -1204,6 +1273,7 @@ const I18N = {
   ar: {
     // 1. Navigation
     nav_about: "عن د. جمال",
+    nav_einblicke: "لمحات",
     nav_method: "المنهجية",
     nav_content: "محتوى التدريب",
     nav_stories: "قصص النجاح",
@@ -1262,14 +1332,75 @@ const I18N = {
     about_quote: "ابدأ أولاً، ثم حسّن وطوّر. لأن السعي للكمال الزائف وكلمة 'يوماً ما' هما أكبر معطّل للنجاح.",
     about_btn_talk: "تحدث مباشرة مع د. جمال",
     about_btn_more: "تعرف على مسيرتي وخبرتي",
-    about_media_badge_books: "منشورات ومؤلفات",
-    about_media_title_books: "مؤلف وناشر مجلة",
-    about_media_desc_books: "د. جمال بوعسيرية هو ناشر المجلة المرموقة <em>«مجلة نجاح»</em> ومؤلف أدلة عملية لرواد الأعمال والمهاجرين في ألمانيا.",
-    about_media_btn_books: "📚 اكتشف كتبي ومؤلفاتي ↗",
-    about_media_badge_studio: "إعلام وانتشار رقمي",
-    about_media_title_studio: "استوديو إعلامي وإنتاج مرئي خاص",
-    about_media_desc_studio: "من خلال إنتاجه التلفزيوني والإعلامي الخاص (GAI Africa TV وAfripa Media Service)، يقدم د. جمال خبرة عميقة في الظهور الرقمي وبناء الحضور الاحترافي.",
-    about_media_tag_studio: "خبرة احترافية في العلاقات العامة والاستوديو",
+
+    // 4. Galerie / Einblicke
+    gallery_kicker: "لمحات",
+    gallery_title: "ناس، مشاريع، نجاحات",
+    gallery_subtitle: "من نجوم الكرة حتى المكتب ديالنا: نظرة على الناس لي كنخدم معاهم وعلى المشاريع لي دزناها فألمانيا والمغرب.",
+    gallery_badge_1: "شركاء مشاهير",
+    gallery_title_1: "مع نجوم كرة القدم",
+    gallery_desc_1: "مع Claudio Pizarro (لاعب بيرواني سابق)، Ailton (نجم برازيلي) و Nelson Valdez (لاعب ومدرب باراغواياني سابق).",
+    gallery_badge_2: "مراجع",
+    gallery_title_2: "مراجع مع شخصيات معروفة",
+    gallery_desc_2: "كنخدمو مع شخصيات معروفة بحال Ailton، وكنجيبو الشهرة ديالهم للمشروع ديالك.",
+    gallery_badge_3: "شركاء مشاهير",
+    gallery_title_3: "مع Nelson Valdez",
+    gallery_desc_3: "لقاء مع Nelson Valdez، نجم كرة القدم الباراغواياني السابق ومدرب.",
+    gallery_badge_4: "شركاء مشاهير",
+    gallery_title_4: "زيارة لـ Rafael Caetano de Araújo",
+    gallery_desc_4: "اللاعب البرازيلي لعب ضمن أندية أخرى فـ Hertha BSC و Borussia Mönchengladbach.",
+    gallery_badge_5: "مراجع",
+    gallery_title_5: "مراجع فالمجال الطبي",
+    gallery_desc_5: "حتى الأطباء والعيادات من المجال الطبي من بين الزبناء ديالنا.",
+    gallery_badge_6: "علاقات وسياسة",
+    gallery_title_6: "لقاء مع Cevdet Yılmaz",
+    gallery_desc_6: "لقاء مع نائب رئيس تركيا Cevdet Yılmaz.",
+    gallery_badge_7: "المرشد",
+    gallery_title_7: "دعوة عند المرشد ديالي د. أحمد العلمي",
+    gallery_desc_7: "استشارة وتبادل مع د. أحمد العلمي، وزير الصحة السابق والطبيب الخاص للأسرة الملكية فالمغرب، طبيب ومؤسس حزب الخضر.",
+    gallery_badge_8: "تكوين",
+    gallery_title_8: "مع Dirk Kreuter فـ Vertriebsoffensive",
+    gallery_desc_8: "نتعلم من الأحسن: تبادل مع Dirk Kreuter، واحد من أشهر مدربي المبيعات فالعالم الناطق بالألمانية.",
+    gallery_badge_9: "إعلام وعلاقات",
+    gallery_title_9: "مع Julien Backhaus",
+    gallery_desc_9: "ناشر إعلامي ومدير مجلة Erfolg Magazin.",
+    gallery_badge_10: "تكوين",
+    gallery_title_10: "تكوين عند Daniel Garofoli",
+    gallery_desc_10: "من Daniel Garofoli، رجل أعمال فالعقار فدبي، كنتعلم كيفاش تفكر وتكبر على المستوى العالمي.",
+    gallery_badge_11: "تعليم",
+    gallery_title_11: "شراكة مع Passion International University",
+    gallery_desc_11: "وقعات Afripa شراكة مع Passion International University. الهدف: نخدم كأستاذ خاص ونفتح فرع فالجامعة فبريمن.",
+    gallery_badge_12: "التزام",
+    gallery_title_12: "الرعاية ديال Abderrahmane Ait Haddou",
+    gallery_desc_12: "كندعمو العداء Abderrahmane Ait Haddou كراعي رسمي.",
+    gallery_badge_13: "التزام",
+    gallery_title_13: "مشروع IT كيعاون الناس",
+    gallery_desc_13: "Afripa Media كتلتزم بمشروع IT هدفو دعم الناس فالدول الأفقر.",
+    gallery_badge_14: "العائلة",
+    gallery_title_14: "والدي",
+    gallery_desc_14: "رجل أعمال وسياسي جهوي فالمغرب. منو تعلمت بكري شنو معنى المقاولة.",
+    gallery_badge_15: "مقاولة عائلية",
+    gallery_title_15: "المقاولة العائلية ديالنا فمجال البناء",
+    gallery_desc_15: "المقاولة العائلية ديالنا فمجال البناء فالمغرب.",
+    gallery_badge_16: "المكتب والفريق",
+    gallery_title_16: "المكتب ديالنا فألمانيا",
+    gallery_desc_16: "هنا كنخدمو مع الفريق ديالنا على مشاريع الزبناء ديالنا.",
+    gallery_badge_17: "المكتب والفريق",
+    gallery_title_17: "متدربون فالمكتب ديالنا فألمانيا",
+    gallery_desc_17: "كنكونو الجيل الصاعد وكنعطيو فرصة حقيقية للشباب.",
+    gallery_badge_18: "المكتب والفريق",
+    gallery_title_18: "المكتب ديالنا فالمغرب",
+    gallery_desc_18: "المقر ديالنا فالمغرب، الجسر الرابط بين ألمانيا وإفريقيا.",
+    gallery_badge_19: "منشورات وكتب",
+    gallery_title_19: "مؤلف وناشر مجلة",
+    gallery_desc_19: "د. جمال بوعسيرية هو ناشر المجلة المرموقة <em>«مجلة نجاح»</em> ومؤلف أدلة عملية لرواد الأعمال والمهاجرين في ألمانيا.",
+    gallery_btn_19: "📚 اكتشف كتبي ومؤلفاتي ↗",
+    gallery_badge_20: "إعلام وانتشار رقمي",
+    gallery_title_20: "استوديو إعلامي وإنتاج مرئي خاص",
+    gallery_desc_20: "من خلال إنتاجه التلفزيوني والإعلامي الخاص (GAI Africa TV وAfripa Media Service)، يقدم د. جمال خبرة عميقة في الظهور الرقمي وبناء الحضور الاحترافي.",
+    gallery_tag_20: "خبرة احترافية في العلاقات العامة والاستوديو",
+    gallery_cta_lead: "بغيتي حتى نتا تكون جزء من هاد النجاح؟",
+    gallery_cta_btn: "احجز استشارتك المجانية دابا",
 
     // 4. Die Methode
     methode_tag: "المنهجية المتبعة",
