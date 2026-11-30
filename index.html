@@ -49,14 +49,14 @@
   <meta name="twitter:image" content="https://coaching.jamalbouassiria.de/assets/images/dr_jamal_bouassiria.jpg">
 
   <!-- Favicon & Manifest (Client Official Logo) -->
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png?v=blue_clean_v4">
-  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png?v=blue_clean_v4">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png?v=blue_clean_v4">
-  <link rel="shortcut icon" href="favicon.ico?v=blue_clean_v4">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png?v=full_logo_v5">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png?v=full_logo_v5">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png?v=full_logo_v5">
+  <link rel="shortcut icon" href="favicon.ico?v=full_logo_v5">
   <link rel="manifest" href="site.webmanifest">
 
   <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="css/styles.css?v=legal_mobile_v36">
+  <link rel="stylesheet" href="css/styles.css?v=legal_mobile_v37">
 
   <!-- Comprehensive Schema.org Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -171,17 +171,11 @@
   <!-- Luxury Brand Preloader (Site Opening Animation) -->
   <div id="site-preloader" class="site-preloader" aria-hidden="true">
     <div class="preloader-content">
-      <div class="preloader-monogram-wrap">
-        <svg class="preloader-circle-svg" viewBox="0 0 100 100">
-          <circle class="preloader-circle-bg" cx="50" cy="50" r="44" />
-          <circle class="preloader-circle-active" cx="50" cy="50" r="44" />
-        </svg>
-        <span class="preloader-monogram">JB</span>
+      <div class="preloader-logo-wrap">
+        <img src="assets/images/logo_client_nav.png" alt="Dr. Jamal Bouassiria - Coaching &amp; Mentoring"
+          class="preloader-logo-img" width="280" height="64">
       </div>
-      <div class="preloader-text-group">
-        <span class="preloader-brand">Dr. Jamal Bouassiria</span>
-        <span class="preloader-sub">Business Coaching &amp; Mentoring</span>
-      </div>
+      <div class="preloader-sub">Business Coaching &amp; Mentoring</div>
       <div class="preloader-bar">
         <div class="preloader-bar-fill"></div>
       </div>
@@ -254,12 +248,6 @@
       <li><a href="#ablauf" data-i18n="mob_steps">In 3 Schritten</a></li>
       <li><a href="#stimmen" data-i18n="nav_stories">Erfolgsgeschichten</a></li>
       <li><a href="#faq" data-i18n="nav_faq">Häufige Fragen</a></li>
-      <li style="border-top:1px solid rgba(255,255,255,0.1); margin-top:0.5rem; padding-top:0.75rem;">
-        <a href="impressum.html" data-i18n="footer_impressum" style="font-size:1.05rem; color:#93c5fd; font-weight:600;">⚖️ Impressum</a>
-      </li>
-      <li>
-        <a href="datenschutz.html" data-i18n="footer_datenschutz" style="font-size:1.05rem; color:#93c5fd; font-weight:600;">🔒 Datenschutz</a>
-      </li>
     </ul>
     <div style="display:flex; flex-direction:column; gap:1rem; margin-top:2rem;">
       <button class="btn btn-gold btn-full open-booking-modal" data-i18n="mob_drawer_cta">
@@ -2120,8 +2108,6 @@
             <li><a href="#fachgebiete" data-i18n="mob_expertise">Fachgebiete</a></li>
             <li><a href="#ablauf" data-i18n="mob_steps">In 3 Schritten</a></li>
             <li><a href="#faq" data-i18n="nav_faq">Häufige Fragen</a></li>
-            <li style="margin-top:0.4rem;"><a href="impressum.html" data-i18n="footer_impressum" style="color:#93c5fd; font-weight:600;">⚖️ Impressum</a></li>
-            <li><a href="datenschutz.html" data-i18n="footer_datenschutz" style="color:#93c5fd; font-weight:600;">🔒 Datenschutz</a></li>
           </ul>
         </div>
 
@@ -2131,23 +2117,28 @@
           <ul class="footer-links-list">
             <li>
               <a href="https://afripamediaservice.de/" target="_blank" rel="noopener noreferrer">
-                afripamediaservice.de ↗
+                afripamediaservice.de
+              </a>
+            </li>
+            <li>
+              <a href="https://www.grafikausdenker.de/" target="_blank" rel="noopener noreferrer">
+                www.grafikausdenker.de
               </a>
             </li>
             <li>
               <a href="https://jamalbouassiria.de/" target="_blank" rel="noopener noreferrer">
-                jamalbouassiria.de ↗
+                jamalbouassiria.de
               </a>
             </li>
             <li>
               <a href="https://werbungmitpromis.de/" target="_blank" rel="noopener noreferrer">
-                werbungmitpromis.de ↗
+                werbungmitpromis.de
               </a>
             </li>
             <li style="margin-top:0.35rem;">
               <a href="https://jamalbouassiria.de/books/" target="_blank" rel="noopener noreferrer"
                 style="color:var(--gold-light); font-weight:700;">
-                📚 Meine Bücher ↗
+                Meine Bücher
               </a>
             </li>
           </ul>
@@ -2190,11 +2181,6 @@
       <button class="btn btn-gold btn-sm open-booking-modal" style="flex:1;">
         <span data-i18n="mob_sticky_cta">Erstgespräch sichern</span>
       </button>
-    </div>
-    <div class="mobile-sticky-legal-bar">
-      <a href="impressum.html" data-i18n="footer_impressum">Impressum</a>
-      <span aria-hidden="true" style="opacity:0.4;">•</span>
-      <a href="datenschutz.html" data-i18n="footer_datenschutz">Datenschutz</a>
     </div>
   </div>
 
