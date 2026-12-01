@@ -7452,12 +7452,58 @@ html[dir="rtl"] .gallery-badge-wrap {
 /* ==========================================================================
    SCROLL PERFORMANCE ACCELERATION (Eliminates Scroll Lag & Frame Drops)
    ========================================================================== */
+#problem,
+#ueber-jamal,
+#einblicke,
+#methode,
+#vorteile,
+#inhalte,
+#gruende,
+#fachgebiete,
+#zahlen,
+#ablauf,
+#stimmen,
 #rezensionen,
 #faq,
-#ablauf,
+#kontakt,
+.site-footer,
 .footer {
   content-visibility: auto;
-  contain-intrinsic-size: 1px 650px;
+  contain-intrinsic-size: 1px 750px;
+}
+
+/* Pause offscreen hero Ken Burns compositing when scrolled past hero */
+.hero-bg-container.hero-offscreen .hero-bg-slide {
+  animation-play-state: paused !important;
+}
+
+/* Remove expensive real-time backdrop-filter blur on repeating in-flow cards & badges
+   (keeps backdrop blur only on fixed navigation/overlays/modals) */
+.glass-card,
+.kicker-badge,
+.trust-bar-section,
+.problem-tag-pill,
+.problem-card-blue,
+.problem-step-label,
+.resolution-badge-blue,
+.about-badge-exp,
+.method-card-luxury,
+.method-principle-tag,
+.transformation-header .kicker-badge,
+.transformation-card,
+.transformation-pillar-tag,
+.module-card-luxury,
+.module-principle-tag,
+.takeaways-luxury-card,
+.transparency-luxury-banner,
+.reason-luxury-card.reason-num-style,
+.reason-pillar-label,
+.signature-value-chip,
+.expertise-luxury-card,
+.testimonial-badge-result,
+.footer-legal-links {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 

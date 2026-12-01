@@ -57,12 +57,26 @@ document.addEventListener('DOMContentLoaded', () => {
    ========================================================================== */
 function initHeroBackgroundSlider() {
   const slides = document.querySelectorAll('.hero-bg-slide');
+  const heroBgContainer = document.querySelector('.hero-bg-container');
+  const heroSection = document.getElementById('hero');
   if (!slides || slides.length < 2) return;
+
+  let isHeroVisible = true;
+  if (heroSection && heroBgContainer && 'IntersectionObserver' in window) {
+    const heroObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        isHeroVisible = entry.isIntersecting;
+        heroBgContainer.classList.toggle('hero-offscreen', !isHeroVisible);
+      });
+    }, { threshold: 0.01 });
+    heroObserver.observe(heroSection);
+  }
 
   let currentIndex = 0;
   const slideDuration = 6500; // 6.5 seconds per slide for generous ambient viewing
 
   setInterval(() => {
+    if (!isHeroVisible) return;
     const prevSlide = slides[currentIndex];
     currentIndex = (currentIndex + 1) % slides.length;
     const nextSlide = slides[currentIndex];
