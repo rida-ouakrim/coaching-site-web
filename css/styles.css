@@ -805,7 +805,7 @@ img {
   width: 112%;
   height: 112%;
   background-size: cover;
-  background-position: center 25%;
+  background-position: center 20%;
   background-repeat: no-repeat;
   opacity: 0;
   z-index: 0;
@@ -2127,7 +2127,7 @@ html[dir="rtl"] .method-principle-tag {
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
-  object-position: center !important;
+  object-position: center 20% !important;
   filter: brightness(0.92) contrast(1.06) !important;
   transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease !important;
 }
@@ -2444,7 +2444,7 @@ html[dir="rtl"] .transformation-pillar-tag {
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
-  object-position: center !important;
+  object-position: center 20% !important;
   filter: brightness(0.92) contrast(1.06) !important;
   transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease !important;
 }
@@ -3166,6 +3166,7 @@ html[dir="rtl"] .reason-signature-watermark {
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
+  object-position: center 20% !important;
   display: block !important;
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
