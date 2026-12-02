@@ -7672,6 +7672,10 @@ html[dir="rtl"] .gallery-badge-wrap {
   transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease !important;
 }
 
+.problem-card-img.problem-img-top {
+  object-position: center 20% !important;
+}
+
 .problem-card-blue:hover .problem-card-img {
   transform: scale(1.06) !important;
   filter: brightness(1) contrast(1.1) !important;
