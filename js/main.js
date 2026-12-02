@@ -48,7 +48,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initBookingFunnel();
   initLeadModal();
   initLegalModals();
-  initVideoModals();
   initSmoothScroll();
 });
 
@@ -678,42 +677,7 @@ function initLegalModals() {
 }
 
 /* ==========================================================================
-   7. TESTIMONIAL VIDEO MODAL
-   ========================================================================== */
-function initVideoModals() {
-  const videoModal = document.getElementById('videoModal');
-  if (!videoModal) return;
-
-  const playBtns = document.querySelectorAll('.trigger-video-preview');
-  const closeBtns = videoModal.querySelectorAll('.close-modal-trigger');
-
-  playBtns.forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const clientName = btn.getAttribute('data-client-name') || 'Erfolgsgeschichte';
-      const quote = btn.getAttribute('data-quote') || '';
-
-      const modalTitle = videoModal.querySelector('.video-modal-client-name');
-      const modalQuote = videoModal.querySelector('.video-modal-quote');
-
-      if (modalTitle) modalTitle.textContent = clientName;
-      if (modalQuote) modalQuote.textContent = quote;
-
-      openModal(videoModal);
-    });
-  });
-
-  closeBtns.forEach(btn => {
-    btn.addEventListener('click', () => closeModal(videoModal));
-  });
-
-  videoModal.addEventListener('click', (e) => {
-    if (e.target === videoModal) closeModal(videoModal);
-  });
-}
-
-/* ==========================================================================
-   8. HELPERS & GENERAL
+   7. HELPERS & GENERAL
    ========================================================================== */
 function openModal(modal) {
   if (!modal) return;
@@ -1037,12 +1001,12 @@ const I18N = {
     gallery_badge_5: "REFERENZEN",
     gallery_title_5: "Referenzen im Medizin-Bereich",
     gallery_desc_5: "Auch Ärztinnen, Ärzte und Praxen aus dem Medizin-Bereich gehören zu unseren Kunden.",
-    gallery_badge_6: "NETZWERK & POLITIK",
+    gallery_badge_6: "NETZWERK & ENGAGEMENT",
     gallery_title_6: "Treffen mit Cevdet Yılmaz",
-    gallery_desc_6: "Begegnung mit dem Vizepräsidenten der Türkei, Cevdet Yılmaz.",
-    gallery_badge_7: "MENTOR",
-    gallery_title_7: "Einladung bei meinem Mentor Dr. Ahmed Alami",
-    gallery_desc_7: "Beratertätigkeit und Austausch mit Dr. Ahmed Alami, ehemaliger Gesundheitsminister und Leibarzt der Königsfamilie von Marokko, Arzt sowie Gründer der Grünen Partei.",
+    gallery_desc_6: "Begegnung mit dem Vizepräsidenten der Türkei, Cevdet Yılmaz. Afripa Media engagiert sich außerdem für ein IT-Projekt, das Menschen in ärmeren Ländern unterstützen soll.",
+    gallery_badge_7: "MENTOR & FAMILIE",
+    gallery_title_7: "Bei meinem Mentor Dr. Ahmed Alami, gemeinsam mit meinem Vater",
+    gallery_desc_7: "Beratertätigkeit und Einladung bei meinem Mentor Dr. Ahmed Alami, ehemaliger Gesundheitsminister und Leibarzt der Königsfamilie von Marokko, Arzt sowie Gründer der Grünen Partei. Mit dabei mein Vater, Geschäftsmann und Regionalpolitiker in Marokko.",
     gallery_badge_8: "WEITERBILDUNG",
     gallery_title_8: "Mit Dirk Kreuter bei der Vertriebsoffensive",
     gallery_desc_8: "Lernen von den Besten: Austausch mit Dirk Kreuter, einem der bekanntesten Vertriebstrainer im deutschsprachigen Raum.",
@@ -1058,12 +1022,6 @@ const I18N = {
     gallery_badge_12: "ENGAGEMENT",
     gallery_title_12: "Sponsor von Abderrahmane Ait Haddou",
     gallery_desc_12: "Wir unterstützen den Marathonläufer Abderrahmane Ait Haddou als Sponsor.",
-    gallery_badge_13: "ENGAGEMENT",
-    gallery_title_13: "Ein IT-Projekt, das Menschen hilft",
-    gallery_desc_13: "Afripa Media engagiert sich für ein IT-Projekt, das Menschen in ärmeren Ländern unterstützen soll.",
-    gallery_badge_14: "FAMILIE",
-    gallery_title_14: "Mein Vater",
-    gallery_desc_14: "Geschäftsmann und Regionalpolitiker in Marokko. Von ihm habe ich früh gelernt, was Unternehmertum bedeutet.",
     gallery_badge_15: "FAMILIENUNTERNEHMEN",
     gallery_title_15: "Unser Familienunternehmen im Bausektor",
     gallery_desc_15: "Unser Familienunternehmen im Bausektor in Marokko.",
@@ -1467,12 +1425,12 @@ const I18N = {
     gallery_badge_5: "مراجع",
     gallery_title_5: "مراجع فالمجال الطبي",
     gallery_desc_5: "حتى الأطباء والعيادات من المجال الطبي من بين الزبناء ديالنا.",
-    gallery_badge_6: "علاقات وسياسة",
+    gallery_badge_6: "علاقات والتزام",
     gallery_title_6: "لقاء مع Cevdet Yılmaz",
-    gallery_desc_6: "لقاء مع نائب رئيس تركيا Cevdet Yılmaz.",
-    gallery_badge_7: "المرشد",
-    gallery_title_7: "دعوة عند المرشد ديالي د. أحمد العلمي",
-    gallery_desc_7: "استشارة وتبادل مع د. أحمد العلمي، وزير الصحة السابق والطبيب الخاص للأسرة الملكية فالمغرب، طبيب ومؤسس حزب الخضر.",
+    gallery_desc_6: "لقاء مع نائب رئيس تركيا Cevdet Yılmaz. وكتلتزم Afripa Media كذلك بمشروع IT هدفو دعم الناس فالدول الأفقر.",
+    gallery_badge_7: "المرشد والعائلة",
+    gallery_title_7: "عند المرشد ديالي د. أحمد العلمي، رفقة والدي",
+    gallery_desc_7: "استشارة ودعوة عند المرشد ديالي د. أحمد العلمي، وزير الصحة السابق والطبيب الخاص للأسرة الملكية فالمغرب، طبيب ومؤسس حزب الخضر. وبحضور والدي، رجل أعمال وسياسي جهوي فالمغرب.",
     gallery_badge_8: "تكوين",
     gallery_title_8: "مع Dirk Kreuter فـ Vertriebsoffensive",
     gallery_desc_8: "نتعلم من الأحسن: تبادل مع Dirk Kreuter، واحد من أشهر مدربي المبيعات فالعالم الناطق بالألمانية.",
@@ -1488,12 +1446,6 @@ const I18N = {
     gallery_badge_12: "التزام",
     gallery_title_12: "الرعاية ديال Abderrahmane Ait Haddou",
     gallery_desc_12: "كندعمو العداء Abderrahmane Ait Haddou كراعي رسمي.",
-    gallery_badge_13: "التزام",
-    gallery_title_13: "مشروع IT كيعاون الناس",
-    gallery_desc_13: "Afripa Media كتلتزم بمشروع IT هدفو دعم الناس فالدول الأفقر.",
-    gallery_badge_14: "العائلة",
-    gallery_title_14: "والدي",
-    gallery_desc_14: "رجل أعمال وسياسي جهوي فالمغرب. منو تعلمت بكري شنو معنى المقاولة.",
     gallery_badge_15: "مقاولة عائلية",
     gallery_title_15: "المقاولة العائلية ديالنا فمجال البناء",
     gallery_desc_15: "المقاولة العائلية ديالنا فمجال البناء فالمغرب.",

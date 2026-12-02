@@ -827,6 +827,29 @@ img {
   animation-delay: -14s;
 }
 
+@media (max-width: 768px) {
+  .hero-bg-slide {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    animation: none;
+    background-position: center 15%;
+  }
+
+  .hero-bg-slide:nth-child(1) {
+    background-image: url('../assets/images/jamal_real_outdoor_mobile.jpg') !important;
+  }
+
+  .hero-bg-slide:nth-child(2) {
+    background-image: url('../assets/images/jamal_real_blue_mobile.jpg') !important;
+  }
+
+  .hero-bg-slide:nth-child(3) {
+    background-image: url('../assets/images/jamal_real_street_mobile.jpg') !important;
+  }
+}
+
 /* Outgoing slide remains fully visible underneath during crossfade */
 .hero-bg-slide.leaving {
   opacity: 1 !important;
@@ -4009,7 +4032,6 @@ html[dir="rtl"] .expertise-card-footer {
   box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
   transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
   overflow: hidden !important;
-  cursor: pointer !important;
 }
 
 .testi-luxury-card:hover {
@@ -7261,12 +7283,6 @@ html[dir="rtl"] .about-media-img-wrap .media-badge {
   box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), 0 0 25px rgba(59, 130, 246, 0.22);
 }
 
-/* Feature cards 19 & 20 (Books & Studio): span 3 cols each (2 cards on the concluding row) */
-.gallery-card:nth-child(19),
-.gallery-card:nth-child(20) {
-  grid-column: span 3;
-}
-
 .gallery-card .gallery-img-wrap {
   position: relative;
   width: 100%;
@@ -7274,11 +7290,6 @@ html[dir="rtl"] .about-media-img-wrap .media-badge {
   height: auto;
   overflow: hidden;
   background: #0B111E;
-}
-
-.gallery-card:nth-child(19) .gallery-img-wrap,
-.gallery-card:nth-child(20) .gallery-img-wrap {
-  aspect-ratio: 16 / 9;
 }
 
 .gallery-card .gallery-img-wrap img {
@@ -7358,15 +7369,11 @@ html[dir="rtl"] .about-media-img-wrap .media-badge {
     gap: 1.25rem;
   }
 
-  .gallery-card,
-  .gallery-card:nth-child(19),
-  .gallery-card:nth-child(20) {
+  .gallery-card {
     grid-column: span 1; /* Always 2 cards per line on tablets & laptops */
   }
 
-  .gallery-card .gallery-img-wrap,
-  .gallery-card:nth-child(19) .gallery-img-wrap,
-  .gallery-card:nth-child(20) .gallery-img-wrap {
+  .gallery-card .gallery-img-wrap {
     aspect-ratio: 16 / 10;
     height: auto;
   }
@@ -7378,9 +7385,7 @@ html[dir="rtl"] .about-media-img-wrap .media-badge {
     gap: 1.25rem;
   }
 
-  .gallery-card,
-  .gallery-card:nth-child(19),
-  .gallery-card:nth-child(20) {
+  .gallery-card {
     grid-column: span 1;
   }
 
