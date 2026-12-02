@@ -807,6 +807,8 @@ function initScrollPerformanceManager() {
 
   let ticking = false;
   let cachedDocHeight = 0;
+  let wasScrolled = null;
+  let wasTopVisible = null;
 
   const updateCachedHeight = () => {
     cachedDocHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -814,6 +816,10 @@ function initScrollPerformanceManager() {
   updateCachedHeight();
   window.addEventListener('resize', updateCachedHeight, { passive: true });
   window.addEventListener('load', updateCachedHeight, { passive: true });
+  if ('ResizeObserver' in window && document.body) {
+    const bodyResizeObserver = new ResizeObserver(updateCachedHeight);
+    bodyResizeObserver.observe(document.body);
+  }
 
   // 4. Mobile Sticky Conversion Bar: smoothly slide away when footer/legal is in view (using IntersectionObserver)
   if (mobileStickyBar && siteFooter && 'IntersectionObserver' in window) {
@@ -835,12 +841,12 @@ function initScrollPerformanceManager() {
   const onScrollTick = () => {
     const scrollY = window.scrollY || document.documentElement.scrollTop;
 
-    // 1. Sticky header visibility transition
+    // 1. Sticky header visibility transition (mutate DOM only on state change)
     if (header) {
-      if (scrollY > 40) {
-        header.classList.add('scrolled');
-      } else {
-        header.classList.remove('scrolled');
+      const isScrolled = scrollY > 40;
+      if (isScrolled !== wasScrolled) {
+        header.classList.toggle('scrolled', isScrolled);
+        wasScrolled = isScrolled;
       }
     }
 
@@ -850,12 +856,12 @@ function initScrollPerformanceManager() {
       bar.style.transform = `scaleX(${Math.min(Math.max(scrollPercent, 0), 1)})`;
     }
 
-    // 3. Floating back-to-top button
+    // 3. Floating back-to-top button (mutate DOM only on state change)
     if (backToTopBtn) {
-      if (scrollY > 400) {
-        backToTopBtn.classList.add('visible');
-      } else {
-        backToTopBtn.classList.remove('visible');
+      const isTopVisible = scrollY > 400;
+      if (isTopVisible !== wasTopVisible) {
+        backToTopBtn.classList.toggle('visible', isTopVisible);
+        wasTopVisible = isTopVisible;
       }
     }
 
@@ -908,8 +914,8 @@ function initScrollReveal() {
       }
     });
   }, {
-    threshold: 0.02,
-    rootMargin: '0px 0px 80px 0px'
+    threshold: 0.01,
+    rootMargin: '0px 0px 180px 0px'
   });
 
   revealElements.forEach(el => observer.observe(el));

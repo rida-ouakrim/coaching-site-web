@@ -79,9 +79,15 @@
 
 html {
   scroll-behavior: auto; /* Fluid, native hardware scrolling without mousewheel inertia lag */
+  scroll-padding-top: 84px;
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+section[id],
+footer[id] {
+  scroll-margin-top: 84px;
 }
 
 /* Lenis Smooth Scroll Core Rules */
@@ -112,6 +118,9 @@ body {
   color: var(--text-main);
   line-height: 1.6;
   overflow-x: clip;
+  overscroll-behavior-y: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   position: relative;
 }
 
@@ -124,6 +133,8 @@ body::before {
   height: 100%;
   pointer-events: none;
   z-index: -1;
+  transform: translateZ(0);
+  will-change: transform;
   background:
     radial-gradient(circle at 18% 20%, rgba(22, 50, 92, 0.42) 0%, transparent 55%),
     radial-gradient(circle at 82% 75%, rgba(181, 138, 78, 0.12) 0%, transparent 50%),
@@ -5669,6 +5680,37 @@ body {
     line-height: 1.6;
     margin-bottom: 1.35rem;
   }
+
+  .trust-bar-section {
+    padding: 1rem 0;
+  }
+
+  .trust-bar-grid {
+    flex-direction: column;
+    align-items: flex-start;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    gap: 0.72rem;
+    padding: 0 1.25rem;
+    text-align: start;
+  }
+
+  .trust-divider {
+    display: none;
+  }
+
+  .trust-item {
+    width: 100%;
+    align-items: flex-start;
+    text-align: start;
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .trust-item .trust-icon {
+    margin-top: 2px;
+  }
 }
 
 @media (max-width: 520px) {
@@ -5691,15 +5733,6 @@ body {
     font-size: 0.78rem;
     padding: 0 0.5rem;
     line-height: 1.4;
-  }
-
-  .trust-bar-grid {
-    gap: 0.75rem 1rem;
-    padding: 0 0.75rem;
-  }
-
-  .trust-item {
-    font-size: 0.8rem;
   }
 }
 
@@ -6123,9 +6156,8 @@ html[dir="rtl"] .concierge-status-dot {
     font-size: 0.75rem;
   }
 
-  .trust-bar-grid {
-    flex-direction: column;
-    gap: 0.65rem;
+  .trust-item {
+    font-size: 0.82rem;
   }
 
   /* Transparency Banner on small phones */
@@ -6394,21 +6426,21 @@ body.page-loaded .trust-bar-section {
 /* 4. SCROLL REVEAL SYSTEM (INTERSECTION OBSERVER - GPU OPTIMIZED) */
 .reveal-on-scroll {
   opacity: 0;
-  transform: translateY(32px);
-  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(16px);
+  transition: opacity 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reveal-on-scroll.reveal-scale {
-  transform: scale(0.94) translateY(20px);
+  transform: scale(0.97) translateY(12px);
 }
 
 .reveal-on-scroll.reveal-left {
-  transform: translateX(-32px);
+  transform: translateX(-18px);
 }
 
 .reveal-on-scroll.reveal-right {
-  transform: translateX(32px);
+  transform: translateX(18px);
 }
 
 .reveal-on-scroll.reveal-fade {
@@ -6424,9 +6456,9 @@ body.page-loaded .trust-bar-section {
 /* 5. STAGGERED GRID REVEAL (.reveal-stagger) */
 .reveal-stagger>* {
   opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(14px);
+  transition: opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reveal-stagger.is-revealed>* {
@@ -6434,37 +6466,53 @@ body.page-loaded .trust-bar-section {
   transform: translateY(0);
 }
 
-/* Child Stagger Delays */
+/* Child Stagger Delays (compact so fast scroll stays responsive) */
 .reveal-stagger.is-revealed>*:nth-child(1) {
-  transition-delay: 0.05s;
+  transition-delay: 0.02s;
 }
 
 .reveal-stagger.is-revealed>*:nth-child(2) {
-  transition-delay: 0.14s;
+  transition-delay: 0.05s;
 }
 
 .reveal-stagger.is-revealed>*:nth-child(3) {
-  transition-delay: 0.23s;
+  transition-delay: 0.08s;
 }
 
 .reveal-stagger.is-revealed>*:nth-child(4) {
-  transition-delay: 0.32s;
+  transition-delay: 0.11s;
 }
 
 .reveal-stagger.is-revealed>*:nth-child(5) {
-  transition-delay: 0.41s;
+  transition-delay: 0.14s;
 }
 
 .reveal-stagger.is-revealed>*:nth-child(6) {
-  transition-delay: 0.50s;
+  transition-delay: 0.16s;
 }
 
 .reveal-stagger.is-revealed>*:nth-child(7) {
-  transition-delay: 0.59s;
+  transition-delay: 0.18s;
 }
 
 .reveal-stagger.is-revealed>*:nth-child(8) {
-  transition-delay: 0.68s;
+  transition-delay: 0.20s;
+}
+
+@media (max-width: 768px) {
+  .reveal-on-scroll {
+    transform: translateY(10px);
+    transition-duration: 0.28s;
+  }
+
+  .reveal-stagger>* {
+    transform: translateY(10px);
+    transition-duration: 0.26s;
+  }
+
+  .reveal-stagger.is-revealed>*:nth-child(n+4) {
+    transition-delay: 0.09s;
+  }
 }
 
 /* 6. FLOATING BACK-TO-TOP BUTTON */
@@ -6475,10 +6523,10 @@ body.page-loaded .trust-bar-section {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: rgba(10, 16, 28, 0.88);
+  background: rgba(10, 16, 28, 0.94);
   border: 1px solid rgba(59, 130, 246, 0.35);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   color: var(--blue-primary);
   display: flex;
   align-items: center;
@@ -7508,6 +7556,19 @@ html[dir="rtl"] .gallery-badge-wrap {
   -webkit-backdrop-filter: none !important;
 }
 
+/* Prevent sticky hover lift & compositing repaints on touch devices while scrolling */
+@media (hover: none) and (pointer: coarse) {
+  .problem-card-blue:hover,
+  .gallery-card:hover,
+  .method-card-luxury:hover,
+  .reason-luxury-card:hover,
+  .testi-luxury-card:hover,
+  .expertise-luxury-card:hover,
+  .step-card-luxury:hover {
+    transform: none !important;
+  }
+}
+
 
 /* ==========================================================================
    UNIFIED EXECUTIVE BACKGROUND (MATCHING SECTION 2: "DAS PROBLEM")
@@ -7561,10 +7622,11 @@ html[dir="rtl"] .gallery-badge-wrap {
 }
 
 .trust-bar-section {
-  background: rgba(8, 16, 28, 0.94) !important;
+  background: rgba(8, 16, 28, 0.96) !important;
   border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
-  backdrop-filter: blur(20px) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .problem-blue-ambient-glow {
@@ -7578,9 +7640,10 @@ html[dir="rtl"] .gallery-badge-wrap {
   gap: 0.6rem !important;
   padding: 0.45rem 1.25rem !important;
   border-radius: 9999px !important;
-  background: rgba(255, 255, 255, 0.05) !important;
+  background: rgba(16, 26, 44, 0.92) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  backdrop-filter: blur(14px) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
   margin-bottom: 1.25rem !important;
 }
@@ -7621,16 +7684,17 @@ html[dir="rtl"] .gallery-badge-wrap {
 
 /* Problem Cards: Dark Executive Bento with Media Cover */
 .problem-card-blue {
-  background: linear-gradient(180deg, rgba(16, 26, 44, 0.8) 0%, rgba(9, 15, 26, 0.95) 100%) !important;
+  background: linear-gradient(180deg, rgba(16, 26, 44, 0.94) 0%, rgba(9, 15, 26, 0.98) 100%) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   border-radius: 20px !important;
   padding: 0 !important;
   overflow: hidden !important;
   box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
-  backdrop-filter: blur(16px) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   display: flex !important;
   flex-direction: column !important;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease !important;
 }
 
 .problem-card-blue::before,
@@ -7711,9 +7775,10 @@ html[dir="rtl"] .problem-card-tag-float {
   letter-spacing: 0.08em !important;
   padding: 0.32rem 0.72rem !important;
   border-radius: 8px !important;
-  background: rgba(8, 16, 28, 0.85) !important;
+  background: rgba(8, 16, 28, 0.92) !important;
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  backdrop-filter: blur(10px) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4) !important;
 }
 
@@ -7802,16 +7867,15 @@ html[dir="rtl"] .problem-card-tag-float {
   height: 100% !important;
   object-fit: cover !important;
   object-position: center !important;
-  opacity: 0.68 !important;
-  transform: scale(1.06) !important;
-  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s ease, filter 0.8s ease !important;
-  filter: blur(5px) saturate(0.72) brightness(0.82) !important;
+  opacity: 0.56 !important;
+  transform: scale(1.03) !important;
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease !important;
+  filter: saturate(0.75) brightness(0.72) !important;
 }
 
 .problem-resolution-box-blue:hover .problem-resolution-bg-img {
-  transform: scale(1.08) !important;
-  opacity: 0.76 !important;
-  filter: blur(4px) saturate(0.78) brightness(0.86) !important;
+  transform: scale(1.05) !important;
+  opacity: 0.65 !important;
 }
 
 .problem-resolution-bg-overlay {
@@ -7837,7 +7901,7 @@ html[dir="rtl"] .problem-card-tag-float {
   display: inline-flex !important;
   align-items: center !important;
   gap: 0.5rem !important;
-  background: rgba(8, 17, 31, 0.75) !important;
+  background: rgba(8, 17, 31, 0.9) !important;
   border: 1px solid rgba(181, 138, 78, 0.6) !important;
   color: #F3CA85 !important;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5) !important;
@@ -7845,7 +7909,8 @@ html[dir="rtl"] .problem-card-tag-float {
   border-radius: 9999px !important;
   font-weight: 700 !important;
   letter-spacing: 0.12em !important;
-  backdrop-filter: blur(14px) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .problem-resolution-title-blue {
