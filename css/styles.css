@@ -1832,6 +1832,20 @@ img {
   pointer-events: none !important;
 }
 
+.method-card-media--diagram {
+  background: #F8FAFC !important;
+  padding: 0.65rem 0.85rem 2.15rem !important;
+}
+
+.method-card-media--diagram .method-card-img {
+  object-fit: contain !important;
+  filter: none !important;
+}
+
+.method-card-media--diagram .method-card-media-overlay {
+  display: none !important;
+}
+
 .method-brand-overlay {
   display: none !important;
 }
