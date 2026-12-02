@@ -558,6 +558,24 @@ window.ADMIN_SCHEMA = {
       type: "media"
     },
     {
+      id: "seo",
+      icon: "🔍",
+      titleFr: "SEO (Google)",
+      titleDe: "SEO (Google)",
+      descFr: "Personnalisez le titre et la description affichés dans les résultats Google (Allemand & Arabe)",
+      descDe: "Seitentitel und Beschreibung für Google-Suchergebnisse anpassen (Deutsch & Arabisch)",
+      groups: [
+        {
+          titleFr: "Apparence sur Google (Balises Meta)",
+          titleDe: "Darstellung bei Google (Meta-Tags)",
+          fields: [
+            { key: "seo_title", labelFr: "Titre Google (<title> · env. 60 caractères)", labelDe: "Google-Titel (<title> · ca. 60 Zeichen)" },
+            { key: "seo_description", labelFr: "Description Google (Meta Description · env. 155 caractères)", labelDe: "Google-Beschreibung (Meta-Description · ca. 155 Zeichen)", multiline: true }
+          ]
+        }
+      ]
+    },
+    {
       id: "security",
       icon: "🔐",
       titleFr: "Mot de passe & Sauvegarde",

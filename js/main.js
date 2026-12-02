@@ -1008,6 +1008,10 @@ function initScrollReveal() {
    ========================================================================== */
 const I18N = {
   de: {
+    // 0. SEO Meta Tags
+    seo_title: "Coaching für Migranten in Deutschland | Dr. Jamal Bouassiria",
+    seo_description: "1:1-Business-Coaching von Dr. Jamal Bouassiria für Migrant:innen in Deutschland. Von der Idee zum eigenen erfolgreichen Unternehmen – ehrlich, praxisnah, auf Deutsch und Arabisch.",
+
     // 1. Navigation
     nav_about: "Über Dr. Jamal",
     nav_einblicke: "Einblicke",
@@ -1432,6 +1436,10 @@ const I18N = {
     lead_success_toast: "Erfolg! Der Leitfaden wurde an {email} gesendet."
   },
   ar: {
+    // 0. SEO Meta Tags
+    seo_title: "كوتشينغ وتوجيه لرواد الأعمال والمهاجرين في ألمانيا | د. جمال بوعسيرية",
+    seo_description: "توجيه ومواكبة 1:1 مع د. جمال بوعسيرية لبناء مشروعك الناجح في ألمانيا انطلاقاً من الصفر – بخبرة أكثر من 20 سنة وباللغتين العربية والألمانية.",
+
     // 1. Navigation
     nav_about: "عن د. جمال",
     nav_einblicke: "لمحات",
@@ -1907,6 +1915,25 @@ function initLanguageSwitcher() {
       }
     });
 
+    // Translate SEO document title & meta tags dynamically
+    if (dict.seo_title) {
+      document.title = dict.seo_title;
+      const ogTitle = document.querySelector('meta[property="og:title"]');
+      const twTitle = document.querySelector('meta[name="twitter:title"]');
+      if (ogTitle) ogTitle.setAttribute('content', dict.seo_title);
+      if (twTitle) twTitle.setAttribute('content', dict.seo_title);
+    }
+    if (dict.seo_description) {
+      const metaDesc = document.querySelector('meta[name="description"]');
+      const ogDesc = document.querySelector('meta[property="og:description"]');
+      const twDesc = document.querySelector('meta[name="twitter:description"]');
+      if (metaDesc) metaDesc.setAttribute('content', dict.seo_description);
+      if (ogDesc) ogDesc.setAttribute('content', dict.seo_description);
+      if (twDesc) twDesc.setAttribute('content', dict.seo_description);
+    }
+    const ogLocale = document.querySelector('meta[property="og:locale"]');
+    if (ogLocale) ogLocale.setAttribute('content', isAr ? 'ar_AR' : 'de_DE');
+
     // Notify any active funnel to refresh its dynamic buttons and counters
     if (typeof window.refreshFunnelLanguage === 'function') {
       window.refreshFunnelLanguage();
@@ -1927,11 +1954,13 @@ function initLanguageSwitcher() {
 
   window.refreshLanguageView = () => setLanguage(currentSiteLanguage);
 
-  // Restore preferred language
+  // Support ?lang=ar / ?lang=de for multilingual SEO hreflang URLs, else restore saved preference
   try {
+    const urlLang = new URLSearchParams(window.location.search).get('lang');
     const savedLang = localStorage.getItem('jb_coach_lang');
-    if (savedLang && (savedLang === 'ar' || savedLang === 'de')) {
-      setLanguage(savedLang);
+    const initialLang = (urlLang === 'ar' || urlLang === 'de') ? urlLang : savedLang;
+    if (initialLang && (initialLang === 'ar' || initialLang === 'de')) {
+      setLanguage(initialLang);
     }
   } catch (e) { }
 }

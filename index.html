@@ -20,6 +20,8 @@
   <!-- Performance & Fonts Preconnect -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="image" href="assets/images/jamal_real_outdoor.jpg" media="(min-width: 769px)">
+  <link rel="preload" as="image" href="assets/images/jamal_real_outdoor_mobile.jpg" media="(max-width: 768px)">
 
   <!-- Robots & Indexing -->
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -90,16 +92,28 @@
       "telephone": "+49 176 83 09 21 58",
       "email": "info@jamalbouassiria.de",
       "sameAs": [
-        "https://www.linkedin.com",
-        "https://www.instagram.com",
-        "https://www.facebook.com"
+        "https://jamalbouassiria.de/",
+        "https://afripamediaservice.de/",
+        "https://www.grafikausdenker.de/",
+        "https://werbungmitpromis.de/"
       ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": "https://coaching.jamalbouassiria.de/#website",
+      "url": "https://coaching.jamalbouassiria.de/",
+      "name": "Dr. Jamal Bouassiria Coaching",
+      "inLanguage": ["de", "ar"],
+      "publisher": { "@id": "https://coaching.jamalbouassiria.de/#person" }
     },
     {
       "@context": "https://schema.org",
       "@type": "ProfessionalService",
       "@id": "https://coaching.jamalbouassiria.de/#service",
+      "url": "https://coaching.jamalbouassiria.de/",
       "name": "Dr. Jamal Bouassiria - Business Coaching & Mentoring",
+      "provider": { "@id": "https://coaching.jamalbouassiria.de/#person" },
       "image": "https://coaching.jamalbouassiria.de/assets/images/dr_jamal_bouassiria.jpg",
       "telephone": "+49 176 83 09 21 58",
       "email": "info@jamalbouassiria.de",
@@ -2852,7 +2866,7 @@
   </div>
 
   <!-- Main JavaScript Logic -->
-  <script src="js/main.js?v=admin_cms_v61"></script>
+  <script src="js/main.js?v=seo_v62"></script>
 </body>
 
 </html>
