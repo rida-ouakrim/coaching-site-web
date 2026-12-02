@@ -111,7 +111,7 @@ body {
   background-color: #08101C !important;
   color: var(--text-main);
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -120,17 +120,14 @@ body::before {
   content: '';
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   z-index: -1;
   background:
     radial-gradient(circle at 18% 20%, rgba(22, 50, 92, 0.42) 0%, transparent 55%),
     radial-gradient(circle at 82% 75%, rgba(181, 138, 78, 0.12) 0%, transparent 50%),
-    radial-gradient(circle at 50% 50%, rgba(30, 64, 175, 0.15) 0%, transparent 65%),
     linear-gradient(180deg, #08101C 0%, #0A1424 50%, #070D18 100%) !important;
-  transform: translate3d(0, 0, 0);
-  will-change: transform;
 }
 
 /* Custom Scrollbar */
@@ -408,13 +405,13 @@ img {
   z-index: 1000;
   display: flex;
   align-items: center;
-  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, backdrop-filter 0.35s ease;
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .header-nav.scrolled {
-  background: rgba(8, 8, 12, 0.94);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(8, 12, 22, 0.96);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border-bottom: 1px solid rgba(59, 130, 246, 0.18);
   box-shadow: 0 10px 35px rgba(0, 0, 0, 0.85);
 }
@@ -5612,11 +5609,11 @@ html[dir="rtl"] .faq-luxury-item .faq-question {
    COMPREHENSIVE TABLET & MOBILE RESPONSIVE SUITE
    ========================================================================== */
 
-/* 1. Global Viewport Safety */
+/* 1. Global Viewport Safety (overflow-x: clip avoids creating a second scroll container) */
 html,
 body {
-  max-width: 100vw;
-  overflow-x: hidden;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 /* 2. Hero Section on Mobile & Tablet */
@@ -5978,10 +5975,10 @@ html[dir="rtl"] .concierge-status-dot {
    ========================================================================== */
 @media (max-width: 768px) {
 
-  /* Prevent horizontal micro-scroll */
+  /* Prevent horizontal micro-scroll without breaking native scroll/sticky */
   body,
   html {
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   .container {
@@ -7450,26 +7447,17 @@ html[dir="rtl"] .gallery-badge-wrap {
 }
 
 /* ==========================================================================
-   SCROLL PERFORMANCE ACCELERATION (Eliminates Scroll Lag & Frame Drops)
+   SCROLL PERFORMANCE ACCELERATION (Eliminates Scroll Lag, Jumps & Frame Drops)
    ========================================================================== */
-#problem,
-#ueber-jamal,
-#einblicke,
-#methode,
-#vorteile,
-#inhalte,
-#gruende,
-#fachgebiete,
-#zahlen,
-#ablauf,
-#stimmen,
-#rezensionen,
-#faq,
-#kontakt,
-.site-footer,
-.footer {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 750px;
+/* Keep layout heights deterministic (no content-visibility scrollbar jumps),
+   pause offscreen Hero Ken Burns compositing, and render gallery cards immediately
+   without 20+ simultaneous scroll-reveal layout transitions. */
+.gallery-card.reveal-on-scroll {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s ease,
+    box-shadow 0.35s ease !important;
 }
 
 /* Pause offscreen hero Ken Burns compositing when scrolled past hero */
@@ -7477,8 +7465,7 @@ html[dir="rtl"] .gallery-badge-wrap {
   animation-play-state: paused !important;
 }
 
-/* Remove expensive real-time backdrop-filter blur on repeating in-flow cards & badges
-   (keeps backdrop blur only on fixed navigation/overlays/modals) */
+/* Remove expensive real-time backdrop-filter blur on repeating in-flow cards, badges & mobile sticky bar */
 .glass-card,
 .kicker-badge,
 .trust-bar-section,
@@ -7501,7 +7488,8 @@ html[dir="rtl"] .gallery-badge-wrap {
 .signature-value-chip,
 .expertise-luxury-card,
 .testimonial-badge-result,
-.footer-legal-links {
+.footer-legal-links,
+.mobile-sticky-bar {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
