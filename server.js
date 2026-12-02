@@ -7,8 +7,11 @@ const DEFAULT_PORT = 3000;
 const FALLBACK_PORT = 3001;
 const COOKIE_NAME = 'jb_admin_session';
 const TOKEN_TTL_SEC = 60 * 60 * 24 * 7;
+const MAX_ATTEMPTS = 5;
+const LOCK_WINDOW_SEC = 900;
 
 const AUTH_FILE = path.join(__dirname, 'admin', '.admin-auth.json');
+const RATE_FILE = path.join(__dirname, 'admin', '.rate-limit.json');
 const OVERRIDES_FILE = path.join(__dirname, 'content', 'site-overrides.json');
 const BACKUP_FILE = path.join(__dirname, 'content', 'site-overrides.bak.json');
 const UPLOAD_DIR = path.join(__dirname, 'assets', 'images', 'uploads');
@@ -38,42 +41,38 @@ function sendJson(res, payload, status = 200, extraHeaders = {}) {
     'Content-Type': 'application/json; charset=UTF-8',
     'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
     'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
     ...extraHeaders
   });
   res.end(JSON.stringify(payload));
 }
 
-function readAuthStore() {
-  if (!fs.existsSync(AUTH_FILE)) {
-    const tplFile = path.join(__dirname, 'admin', 'auth-template.json');
-    if (fs.existsSync(tplFile)) {
-      const tpl = JSON.parse(fs.readFileSync(tplFile, 'utf8'));
-      const initData = {
-        email: tpl.email,
-        passwordHash: tpl.passwordHash,
-        tokenSecret: crypto.randomBytes(32).toString('hex'),
-        updatedAt: new Date().toISOString()
-      };
-      fs.writeFileSync(AUTH_FILE, JSON.stringify(initData, null, 2) + '\n', 'utf8');
-      return initData;
-    }
+function readAuthStoreOptional() {
+  if (!fs.existsSync(AUTH_FILE)) return null;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(AUTH_FILE, 'utf8'));
+    if (!parsed?.email || !parsed?.passwordHash || !parsed?.tokenSecret) return null;
+    return parsed;
+  } catch {
     return null;
   }
-  return JSON.parse(fs.readFileSync(AUTH_FILE, 'utf8'));
 }
 
 function verifyPbkdf2(password, stored) {
   const idx = stored.indexOf(':');
   if (idx === -1) return false;
   const salt = stored.slice(0, idx);
-  const expectedHex = stored.slice(idx + 1);
-  const computed = crypto.pbkdf2Sync(password, salt, 100000, 32, 'sha256').toString('hex');
-  return crypto.timingSafeEqual(Buffer.from(expectedHex.toLowerCase()), Buffer.from(computed.toLowerCase()));
+  const expectedHex = stored.slice(idx + 1).toLowerCase();
+  const c120 = crypto.pbkdf2Sync(password, salt, 120000, 32, 'sha256').toString('hex').toLowerCase();
+  if (crypto.timingSafeEqual(Buffer.from(expectedHex), Buffer.from(c120))) return true;
+  const c100 = crypto.pbkdf2Sync(password, salt, 100000, 32, 'sha256').toString('hex').toLowerCase();
+  return crypto.timingSafeEqual(Buffer.from(expectedHex), Buffer.from(c100));
 }
 
 function makePbkdf2(password) {
   const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.pbkdf2Sync(password, salt, 100000, 32, 'sha256').toString('hex');
+  const hash = crypto.pbkdf2Sync(password, salt, 120000, 32, 'sha256').toString('hex');
   return `${salt}:${hash}`;
 }
 
@@ -84,10 +83,15 @@ function b64urlEncode(str) {
 function signToken(email, secret) {
   const payload = b64urlEncode(JSON.stringify({
     email,
+    nonce: crypto.randomBytes(8).toString('hex'),
     exp: Math.floor(Date.now() / 1000) + TOKEN_TTL_SEC
   }));
   const sig = crypto.createHmac('sha256', secret).update(payload).digest('hex');
   return `${payload}.${sig}`;
+}
+
+function deriveCsrf(token, secret) {
+  return crypto.createHmac('sha256', secret).update(`csrf:${token}`).digest('hex');
 }
 
 function verifyToken(token, secret) {
@@ -126,6 +130,95 @@ function getSessionToken(req) {
   const auth = req.headers.authorization || '';
   if (auth.toLowerCase().startsWith('bearer ')) return auth.slice(7).trim();
   return '';
+}
+
+function verifySameOrigin(req) {
+  const host = String(req.headers.host || '').toLowerCase();
+  const origin = String(req.headers.origin || '');
+  if (origin && host) {
+    try {
+      const u = new URL(origin);
+      if (u.host.toLowerCase() !== host && u.hostname.toLowerCase() !== host.split(':')[0]) {
+        return false;
+      }
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+
+function getClientIp(req) {
+  return String(req.socket?.remoteAddress || 'unknown');
+}
+
+function isRateLimited(ip) {
+  if (!fs.existsSync(RATE_FILE)) return 0;
+  try {
+    const data = JSON.parse(fs.readFileSync(RATE_FILE, 'utf8'));
+    const entry = data[ip];
+    if (!entry) return 0;
+    const now = Math.floor(Date.now() / 1000);
+    if (now - entry.firstAt > LOCK_WINDOW_SEC) return 0;
+    if (entry.count >= MAX_ATTEMPTS) return Math.max(1, LOCK_WINDOW_SEC - (now - entry.firstAt));
+  } catch {}
+  return 0;
+}
+
+function recordFailure(ip) {
+  let data = {};
+  if (fs.existsSync(RATE_FILE)) {
+    try { data = JSON.parse(fs.readFileSync(RATE_FILE, 'utf8')) || {}; } catch {}
+  }
+  const now = Math.floor(Date.now() / 1000);
+  for (const k of Object.keys(data)) {
+    if (now - data[k].firstAt > LOCK_WINDOW_SEC) delete data[k];
+  }
+  if (!data[ip] || now - data[ip].firstAt > LOCK_WINDOW_SEC) {
+    data[ip] = { count: 1, firstAt: now };
+  } else {
+    data[ip].count += 1;
+  }
+  fs.writeFileSync(RATE_FILE, JSON.stringify(data, null, 2), 'utf8');
+}
+
+function clearFailure(ip) {
+  if (!fs.existsSync(RATE_FILE)) return;
+  try {
+    const data = JSON.parse(fs.readFileSync(RATE_FILE, 'utf8')) || {};
+    if (data[ip]) {
+      delete data[ip];
+      fs.writeFileSync(RATE_FILE, JSON.stringify(data, null, 2), 'utf8');
+    }
+  } catch {}
+}
+
+function sanitizeSafeHtml(val, key) {
+  const richKeys = new Set(['hero_title', 'final_title', 'mod_5', 'faq_a3', 'gallery_desc_19']);
+  const str = String(val || '');
+  if (!richKeys.has(key)) {
+    return str.replace(/<[^>]*>/g, '').trim();
+  }
+  // Allow only <strong>, <em>, <br>, and <span class="gold-gradient-text|module-name-sub">
+  return str
+    .replace(/<(?!\/?(?:strong|em|br|span)\b)[^>]*>/gi, '')
+    .replace(/<(span|strong|em|br)\b([^>]*)>/gi, (_, tag, attrs) => {
+      const t = tag.toLowerCase();
+      if (t === 'br') return '<br>';
+      if (t === 'span') {
+        const m = /\bclass\s*=\s*["'](gold-gradient-text|module-name-sub)["']/i.exec(attrs);
+        return m ? `<span class="${m[1]}">` : '<span>';
+      }
+      return `<${t}>`;
+    })
+    .trim();
+}
+
+function sanitizeImagePath(val) {
+  const clean = String(val || '').replace(/\\/g, '/').trim();
+  if (!clean || clean.includes('..') || clean.includes('//')) return null;
+  if (!/^assets\/images\/[a-zA-Z0-9_./-]+(\?v=[a-zA-Z0-9_.-]+)?$/.test(clean)) return null;
+  return clean;
 }
 
 function readRawBody(req, limitBytes = 12 * 1024 * 1024) {
@@ -169,11 +262,7 @@ function parseMultipart(buffer, contentType) {
     const fileMatch = /filename="([^"]*)"/i.exec(rawHeaders);
 
     if (fileMatch) {
-      file = {
-        fieldName,
-        filename: fileMatch[1],
-        data: Buffer.from(bodyLatin, 'latin1')
-      };
+      file = { fieldName, filename: fileMatch[1], data: Buffer.from(bodyLatin, 'latin1') };
     } else {
       fields[fieldName] = Buffer.from(bodyLatin, 'latin1').toString('utf8');
     }
@@ -195,10 +284,7 @@ function readOverrides() {
   try {
     const parsed = JSON.parse(fs.readFileSync(OVERRIDES_FILE, 'utf8'));
     return {
-      texts: {
-        de: parsed?.texts?.de || {},
-        ar: parsed?.texts?.ar || {}
-      },
+      texts: { de: parsed?.texts?.de || {}, ar: parsed?.texts?.ar || {} },
       images: parsed?.images || {},
       contact: parsed?.contact || {},
       kpis: parsed?.kpis || {},
@@ -211,39 +297,114 @@ function readOverrides() {
 
 async function handleAdminApi(req, res, parsedUrl) {
   const action = parsedUrl.searchParams.get('action') || '';
-  const authStore = readAuthStore();
-  if (!authStore) return sendJson(res, { ok: false, error: 'auth_not_configured' }, 500);
+  const authStore = readAuthStoreOptional();
 
   if (action === 'session' && req.method === 'GET') {
-    const session = verifyToken(getSessionToken(req), authStore.tokenSecret);
-    return sendJson(res, session ? { ok: true, authenticated: true, email: session.email } : { ok: true, authenticated: false });
+    if (!authStore) {
+      return sendJson(res, { ok: true, authenticated: false, setupRequired: true });
+    }
+    const token = getSessionToken(req);
+    const session = verifyToken(token, authStore.tokenSecret);
+    if (session) {
+      return sendJson(res, {
+        ok: true,
+        authenticated: true,
+        setupRequired: false,
+        email: session.email,
+        csrfToken: deriveCsrf(token, authStore.tokenSecret)
+      });
+    }
+    return sendJson(res, { ok: true, authenticated: false, setupRequired: false });
+  }
+
+  if (action === 'setup' && req.method === 'POST') {
+    if (!verifySameOrigin(req)) return sendJson(res, { ok: false, error: 'csrf_origin_mismatch' }, 403);
+    if (authStore || fs.existsSync(AUTH_FILE)) {
+      return sendJson(res, { ok: false, error: 'setup_already_completed' }, 403);
+    }
+
+    const raw = await readRawBody(req, 64 * 1024);
+    const body = JSON.parse(raw.toString('utf8') || '{}');
+    const email = String(body.email || '').trim().toLowerCase();
+    const password = String(body.password || '');
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return sendJson(res, { ok: false, error: 'invalid_email' }, 422);
+    }
+    if (password.length < 10) {
+      return sendJson(res, { ok: false, error: 'password_too_short' }, 422);
+    }
+
+    const newStore = {
+      email,
+      passwordHash: makePbkdf2(password),
+      tokenSecret: crypto.randomBytes(32).toString('hex'),
+      updatedAt: new Date().toISOString()
+    };
+
+    try {
+      fs.writeFileSync(AUTH_FILE, JSON.stringify(newStore, null, 2) + '\n', { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+    } catch {
+      return sendJson(res, { ok: false, error: 'setup_already_completed' }, 403);
+    }
+
+    const token = signToken(email, newStore.tokenSecret);
+    const csrfToken = deriveCsrf(token, newStore.tokenSecret);
+    return sendJson(res, { ok: true, email, token, csrfToken }, 200, {
+      'Set-Cookie': `${COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${TOKEN_TTL_SEC}`
+    });
+  }
+
+  if (!authStore) {
+    return sendJson(res, { ok: false, error: 'setup_required', setupRequired: true }, 403);
   }
 
   if (action === 'login' && req.method === 'POST') {
+    if (!verifySameOrigin(req)) return sendJson(res, { ok: false, error: 'csrf_origin_mismatch' }, 403);
+    const ip = getClientIp(req);
+    const retryAfter = isRateLimited(ip);
+    if (retryAfter > 0) {
+      return sendJson(res, { ok: false, error: 'rate_limited', retryAfter }, 429);
+    }
+
     const raw = await readRawBody(req, 64 * 1024);
     const body = JSON.parse(raw.toString('utf8') || '{}');
     const email = String(body.email || '').trim().toLowerCase();
     const password = String(body.password || '');
 
     if (email !== authStore.email.toLowerCase() || !verifyPbkdf2(password, authStore.passwordHash)) {
-      await new Promise(r => setTimeout(r, 400));
+      recordFailure(ip);
+      await new Promise(r => setTimeout(r, 450));
       return sendJson(res, { ok: false, error: 'invalid_credentials' }, 401);
     }
 
+    clearFailure(ip);
     const token = signToken(authStore.email, authStore.tokenSecret);
-    return sendJson(res, { ok: true, email: authStore.email, token }, 200, {
+    const csrfToken = deriveCsrf(token, authStore.tokenSecret);
+    return sendJson(res, { ok: true, email: authStore.email, token, csrfToken }, 200, {
       'Set-Cookie': `${COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${TOKEN_TTL_SEC}`
     });
   }
 
   if (action === 'logout' && req.method === 'POST') {
+    if (!verifySameOrigin(req)) return sendJson(res, { ok: false, error: 'csrf_origin_mismatch' }, 403);
     return sendJson(res, { ok: true }, 200, {
       'Set-Cookie': `${COOKIE_NAME}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`
     });
   }
 
-  const session = verifyToken(getSessionToken(req), authStore.tokenSecret);
+  const token = getSessionToken(req);
+  const session = verifyToken(token, authStore.tokenSecret);
   if (!session) return sendJson(res, { ok: false, error: 'unauthorized' }, 401);
+
+  if (req.method === 'POST') {
+    if (!verifySameOrigin(req)) return sendJson(res, { ok: false, error: 'csrf_origin_mismatch' }, 403);
+    const expectedCsrf = deriveCsrf(token, authStore.tokenSecret);
+    const givenCsrf = String(req.headers['x-csrf-token'] || '');
+    if (!givenCsrf || givenCsrf.length !== expectedCsrf.length || !crypto.timingSafeEqual(Buffer.from(expectedCsrf), Buffer.from(givenCsrf))) {
+      return sendJson(res, { ok: false, error: 'invalid_csrf_token' }, 403);
+    }
+  }
 
   if (action === 'content' && req.method === 'GET') {
     return sendJson(res, { ok: true, overrides: readOverrides() });
@@ -253,25 +414,60 @@ async function handleAdminApi(req, res, parsedUrl) {
     const raw = await readRawBody(req, 4 * 1024 * 1024);
     const body = JSON.parse(raw.toString('utf8') || '{}');
 
-    const filterObj = (obj) => {
+    const sanitizeTextMap = (obj) => {
       const out = {};
       if (!obj || typeof obj !== 'object') return out;
       for (const [k, v] of Object.entries(obj)) {
-        if (typeof k === 'string' && (typeof v === 'string' || typeof v === 'number') && String(v) !== '') {
-          out[k] = String(v);
+        if (/^[a-zA-Z0-9_]+$/.test(k) && (typeof v === 'string' || typeof v === 'number')) {
+          const clean = sanitizeSafeHtml(v, k);
+          if (clean !== '') out[k] = clean;
         }
       }
       return out;
     };
 
+    const cleanImages = {};
+    if (body?.images && typeof body.images === 'object') {
+      for (const [slot, val] of Object.entries(body.images)) {
+        if (/^[a-zA-Z0-9_]+$/.test(slot) && typeof val === 'string') {
+          const safe = sanitizeImagePath(val);
+          if (safe) cleanImages[slot] = safe;
+        }
+      }
+    }
+
+    const cleanContact = {};
+    if (body?.contact && typeof body.contact === 'object') {
+      if (body.contact.phone && /^[+\d\s().-]{6,32}$/.test(String(body.contact.phone))) {
+        cleanContact.phone = String(body.contact.phone).trim();
+      }
+      if (body.contact.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(body.contact.email))) {
+        cleanContact.email = String(body.contact.email).trim();
+      }
+      if (body.contact.address) {
+        const addr = String(body.contact.address).replace(/<[^>]*>/g, '').trim().slice(0, 160);
+        if (addr) cleanContact.address = addr;
+      }
+    }
+
+    const cleanKpis = {};
+    if (body?.kpis && typeof body.kpis === 'object') {
+      for (const [k, v] of Object.entries(body.kpis)) {
+        if (/^kpi_[1-4]$/.test(k)) {
+          const digits = String(v).replace(/\D+/g, '');
+          if (digits) cleanKpis[k] = digits;
+        }
+      }
+    }
+
     const payload = {
       texts: {
-        de: filterObj(body?.texts?.de),
-        ar: filterObj(body?.texts?.ar)
+        de: sanitizeTextMap(body?.texts?.de),
+        ar: sanitizeTextMap(body?.texts?.ar)
       },
-      images: filterObj(body?.images),
-      contact: filterObj(body?.contact),
-      kpis: filterObj(body?.kpis),
+      images: cleanImages,
+      contact: cleanContact,
+      kpis: cleanKpis,
       updatedAt: new Date().toISOString()
     };
 
@@ -307,13 +503,19 @@ async function handleAdminApi(req, res, parsedUrl) {
     if (!verifyPbkdf2(String(body.currentPassword || ''), authStore.passwordHash)) {
       return sendJson(res, { ok: false, error: 'wrong_current_password' }, 403);
     }
-    if (String(body.newPassword || '').length < 8) {
+    if (String(body.newPassword || '').length < 10) {
       return sendJson(res, { ok: false, error: 'password_too_short' }, 422);
     }
     authStore.passwordHash = makePbkdf2(String(body.newPassword));
+    authStore.tokenSecret = crypto.randomBytes(32).toString('hex');
     authStore.updatedAt = new Date().toISOString();
-    fs.writeFileSync(AUTH_FILE, JSON.stringify(authStore, null, 2) + '\n', 'utf8');
-    return sendJson(res, { ok: true });
+    fs.writeFileSync(AUTH_FILE, JSON.stringify(authStore, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
+
+    const newToken = signToken(authStore.email, authStore.tokenSecret);
+    const csrfToken = deriveCsrf(newToken, authStore.tokenSecret);
+    return sendJson(res, { ok: true, token: newToken, csrfToken }, 200, {
+      'Set-Cookie': `${COOKIE_NAME}=${encodeURIComponent(newToken)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${TOKEN_TTL_SEC}`
+    });
   }
 
   return sendJson(res, { ok: false, error: 'unknown_action' }, 404);
@@ -352,7 +554,8 @@ const server = http.createServer(async (req, res) => {
     path.isAbsolute(relative) ||
     relative.split(path.sep).some(part => part.startsWith('.')) ||
     reqPath.toLowerCase().endsWith('.php') ||
-    reqPath === '/admin/auth-template.json'
+    reqPath.toLowerCase().endsWith('.bak.json') ||
+    reqPath.toLowerCase().endsWith('.log')
   ) {
     res.writeHead(403, { 'Content-Type': 'text/plain' });
     res.end('403 Forbidden');
@@ -368,17 +571,17 @@ const server = http.createServer(async (req, res) => {
 
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    const isAdminPath = reqPath.startsWith('/admin/');
     const isDynamicJson = reqPath === '/content/site-overrides.json';
 
     res.writeHead(200, {
       'Content-Type': contentType,
-      'Cache-Control': (ext === '.html' || isDynamicJson) ? 'no-cache, no-store, must-revalidate' : 'public, max-age=86400',
+      'Cache-Control': (ext === '.html' || isDynamicJson || isAdminPath) ? 'no-store, no-cache, must-revalidate' : 'public, max-age=86400',
       'X-Content-Type-Options': 'nosniff',
-      'X-Frame-Options': 'SAMEORIGIN',
+      'X-Frame-Options': isAdminPath ? 'DENY' : 'SAMEORIGIN',
       'X-XSS-Protection': '1; mode=block',
-      'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-      'Access-Control-Allow-Origin': '*'
+      'Referrer-Policy': isAdminPath ? 'no-referrer' : 'strict-origin-when-cross-origin',
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
     });
 
     fs.createReadStream(filePath).pipe(res);

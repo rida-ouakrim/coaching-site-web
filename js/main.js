@@ -52,6 +52,31 @@ document.addEventListener('DOMContentLoaded', () => {
   initSmoothScroll();
 });
 
+function sanitizeSiteOverrideHtml(raw, key) {
+  const richKeys = new Set(['hero_title', 'final_title', 'mod_5', 'faq_a3', 'gallery_desc_19']);
+  const str = String(raw || '');
+  if (!richKeys.has(key)) {
+    return str.replace(/<[^>]*>/g, '');
+  }
+  return str
+    .replace(/<(?!\/?(?:strong|em|br|span)\b)[^>]*>/gi, '')
+    .replace(/<(span|strong|em|br)\b([^>]*)>/gi, (_, tag, attrs) => {
+      const t = tag.toLowerCase();
+      if (t === 'br') return '<br>';
+      if (t === 'span') {
+        const m = /\bclass\s*=\s*["'](gold-gradient-text|module-name-sub)["']/i.exec(attrs);
+        return m ? `<span class="${m[1]}">` : '<span>';
+      }
+      return `<${t}>`;
+    });
+}
+
+function isSafeLocalImagePath(rawPath) {
+  const clean = String(rawPath || '').replace(/\\/g, '/').trim();
+  if (!clean || clean.includes('..') || clean.includes('//')) return false;
+  return /^assets\/images\/[a-zA-Z0-9_./-]+(\?v=[a-zA-Z0-9_.-]+)?$/.test(clean);
+}
+
 async function initSiteContentOverrides() {
   try {
     const res = await fetch(`content/site-overrides.json?v=${Date.now()}`, { cache: 'no-store' });
@@ -61,10 +86,18 @@ async function initSiteContentOverrides() {
 
     if (data.texts && typeof data.texts === 'object') {
       if (data.texts.de && typeof data.texts.de === 'object' && I18N.de) {
-        Object.assign(I18N.de, data.texts.de);
+        Object.entries(data.texts.de).forEach(([k, v]) => {
+          if (typeof v === 'string' && v.trim() !== '') {
+            I18N.de[k] = sanitizeSiteOverrideHtml(v, k);
+          }
+        });
       }
       if (data.texts.ar && typeof data.texts.ar === 'object' && I18N.ar) {
-        Object.assign(I18N.ar, data.texts.ar);
+        Object.entries(data.texts.ar).forEach(([k, v]) => {
+          if (typeof v === 'string' && v.trim() !== '') {
+            I18N.ar[k] = sanitizeSiteOverrideHtml(v, k);
+          }
+        });
       }
       if (typeof window.refreshLanguageView === 'function') {
         window.refreshLanguageView();
@@ -74,7 +107,7 @@ async function initSiteContentOverrides() {
     if (data.images && typeof data.images === 'object') {
       const stamp = data.updatedAt ? `?v=${encodeURIComponent(data.updatedAt)}` : '';
       Object.entries(data.images).forEach(([slot, rawPath]) => {
-        if (!rawPath) return;
+        if (!isSafeLocalImagePath(rawPath)) return;
         const resolvedUrl = new URL(rawPath + (rawPath.includes('?') ? '' : stamp), window.location.href).href;
         document.querySelectorAll(`[data-img-slot="${slot}"]`).forEach(el => {
           if (el.tagName === 'IMG') {
@@ -811,7 +844,10 @@ function showToast(message, type = 'info') {
     ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`
     : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
 
-  toast.innerHTML = `${icon} <span>${message}</span>`;
+  toast.innerHTML = icon + ' ';
+  const msgSpan = document.createElement('span');
+  msgSpan.textContent = String(message || '');
+  toast.appendChild(msgSpan);
   container.appendChild(toast);
 
   setTimeout(() => {
@@ -1903,7 +1939,7 @@ function initLanguageSwitcher() {
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
       if (dict[key]) {
-        el.innerHTML = dict[key];
+        el.innerHTML = sanitizeSiteOverrideHtml(dict[key], key);
       }
     });
 

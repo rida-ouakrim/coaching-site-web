@@ -1,0 +1,12 @@
+Options -Indexes -ExecCGI
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .cgi .pl .py .jsp .asp .sh
+<FilesMatch "\.(php|phtml|php[0-9]|phps|cgi|pl|py|jsp|asp|sh|shtml|svg|html|htm)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>

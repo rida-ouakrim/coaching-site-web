@@ -12,7 +12,9 @@
     savedOverrides: emptyOverrides(),
     draftOverrides: emptyOverrides(),
     dirty: false,
-    authToken: ''
+    authToken: '',
+    csrfToken: '',
+    setupRequired: false
   };
 
   function detectInitialUiLang() {
@@ -57,10 +59,27 @@
     setTimeout(() => toast.remove(), 4200);
   }
 
+  function sanitizePreviewHtml(raw) {
+    return String(raw || '')
+      .replace(/<(?!\/?(?:strong|em|br|span)\b)[^>]*>/gi, '')
+      .replace(/<(span|strong|em|br)\b([^>]*)>/gi, (_, tag, attrs) => {
+        const tTag = tag.toLowerCase();
+        if (tTag === 'br') return '<br>';
+        if (tTag === 'span') {
+          const m = /\bclass\s*=\s*["'](gold-gradient-text|module-name-sub)["']/i.exec(attrs);
+          return m ? `<span class="${m[1]}">` : '<span>';
+        }
+        return `<${tTag}>`;
+      });
+  }
+
   async function apiRequest(action, options = {}) {
     const headers = options.headers ? { ...options.headers } : {};
     if (state.authToken) {
       headers['Authorization'] = `Bearer ${state.authToken}`;
+    }
+    if (state.csrfToken && (options.method || 'GET').toUpperCase() === 'POST') {
+      headers['X-CSRF-Token'] = state.csrfToken;
     }
     const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}`, {
       credentials: 'same-origin',
@@ -68,12 +87,15 @@
       headers
     });
     const data = await res.json().catch(() => ({ ok: false, error: 'invalid_json' }));
-    if (res.status === 401 && action !== 'login' && action !== 'session') {
+    if (res.status === 401 && action !== 'login' && action !== 'session' && action !== 'setup') {
       showLogin();
       throw new Error('unauthorized');
     }
     if (!res.ok || !data.ok) {
-      throw new Error(data.error || 'request_failed');
+      const err = new Error(data.error || 'request_failed');
+      err.status = res.status;
+      err.payload = data;
+      throw err;
     }
     return data;
   }
@@ -100,9 +122,22 @@
     }
   }
 
-  function showLogin() {
+  function showLogin(setupMode = false) {
+    state.setupRequired = Boolean(setupMode);
     document.getElementById('loginScreen').hidden = false;
     document.getElementById('adminApp').hidden = true;
+    const setupForm = document.getElementById('setupForm');
+    const loginForm = document.getElementById('loginForm');
+    const title = document.getElementById('authCardTitle');
+    const sub = document.getElementById('authCardSubtitle');
+    if (setupForm && loginForm) {
+      setupForm.hidden = !state.setupRequired;
+      loginForm.hidden = state.setupRequired;
+    }
+    if (title && sub) {
+      title.textContent = state.setupRequired ? t('setup_title') : 'Admin · Coaching Studio';
+      sub.textContent = state.setupRequired ? t('setup_subtitle') : t('login_subtitle');
+    }
   }
 
   function showDashboard() {
@@ -304,7 +339,7 @@
     if (fieldMeta.htmlHint) {
       previewBox = document.createElement('div');
       previewBox.className = 'html-preview-box';
-      previewBox.innerHTML = input.value;
+      previewBox.innerHTML = sanitizePreviewHtml(input.value);
     }
 
     const syncUi = () => {
@@ -312,7 +347,7 @@
       card.classList.toggle('is-modified', modNow);
       modBadge.hidden = !modNow;
       resetBtn.hidden = !modNow;
-      if (previewBox) previewBox.innerHTML = input.value;
+      if (previewBox) previewBox.innerHTML = sanitizePreviewHtml(input.value);
       renderSidebar();
     };
 
@@ -322,7 +357,7 @@
       btnAr.classList.toggle('active', lang === 'ar');
       input.classList.toggle('rtl-input', lang === 'ar');
       input.value = getTextValue(lang, fieldMeta.key);
-      if (previewBox) previewBox.innerHTML = input.value;
+      if (previewBox) previewBox.innerHTML = sanitizePreviewHtml(input.value);
     };
 
     btnDe.addEventListener('click', () => switchInputLang('de'));
@@ -712,11 +747,11 @@
         </div>
         <div class="field-group">
           <label for="newPw">${t('new_pw')}</label>
-          <input id="newPw" type="password" minlength="8" required>
+          <input id="newPw" type="password" minlength="10" required>
         </div>
         <div class="field-group">
           <label for="confPw">${t('confirm_pw')}</label>
-          <input id="confPw" type="password" minlength="8" required>
+          <input id="confPw" type="password" minlength="10" required>
         </div>
         <button type="submit" class="btn-primary">${t('change_pw_btn')}</button>
       </form>
@@ -728,16 +763,22 @@
       const currentPassword = document.getElementById('curPw').value;
       const newPassword = document.getElementById('newPw').value;
       const conf = document.getElementById('confPw').value;
+      if (newPassword.length < 10) {
+        showToast(t('pw_too_short_10'), true);
+        return;
+      }
       if (newPassword !== conf) {
         showToast(t('pw_mismatch'), true);
         return;
       }
       try {
-        await apiRequest('change_password', {
+        const res = await apiRequest('change_password', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ currentPassword, newPassword })
         });
+        if (res.token) state.authToken = res.token;
+        if (res.csrfToken) state.csrfToken = res.csrfToken;
         e.target.reset();
         showToast(t('pw_updated'));
       } catch (err) {
@@ -811,7 +852,12 @@
   }
 
   function renderSearchResults(header, body, q) {
-    header.innerHTML = `<h2>🔍 "${q}"</h2><p>${t('search_placeholder')}</p>`;
+    header.innerHTML = '';
+    const h2 = document.createElement('h2');
+    h2.textContent = `🔍 "${q}"`;
+    const p = document.createElement('p');
+    p.textContent = t('search_placeholder');
+    header.append(h2, p);
     const matchedFields = [];
     window.ADMIN_SCHEMA.sections.forEach(sec => {
       if (sec.groups) {
@@ -888,6 +934,14 @@
       pw.type = pw.type === 'password' ? 'text' : 'password';
     });
 
+    const toggleSetupPw = document.getElementById('toggleSetupPw');
+    if (toggleSetupPw) {
+      toggleSetupPw.addEventListener('click', () => {
+        const pw = document.getElementById('setupPassword');
+        pw.type = pw.type === 'password' ? 'text' : 'password';
+      });
+    }
+
     document.getElementById('mobileSidebarBtn').addEventListener('click', () => {
       document.getElementById('adminSidebar').classList.toggle('open');
       document.getElementById('sidebarOverlay').hidden = !document.getElementById('adminSidebar').classList.contains('open');
@@ -934,8 +988,50 @@
     document.getElementById('logoutBtn').addEventListener('click', async () => {
       await apiRequest('logout', { method: 'POST' }).catch(() => {});
       state.authToken = '';
-      showLogin();
+      state.csrfToken = '';
+      showLogin(false);
     });
+
+    const setupForm = document.getElementById('setupForm');
+    if (setupForm) {
+      setupForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById('setupError');
+        const btn = document.getElementById('setupSubmitBtn');
+        const email = document.getElementById('setupEmail').value;
+        const password = document.getElementById('setupPassword').value;
+        const confirmPw = document.getElementById('setupConfirmPassword').value;
+        errBox.hidden = true;
+
+        if (password.length < 10) {
+          errBox.textContent = t('pw_too_short_10');
+          errBox.hidden = false;
+          return;
+        }
+        if (password !== confirmPw) {
+          errBox.textContent = t('pw_mismatch');
+          errBox.hidden = false;
+          return;
+        }
+
+        btn.disabled = true;
+        try {
+          const res = await apiRequest('setup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+          state.authToken = res.token || '';
+          state.csrfToken = res.csrfToken || '';
+          await loadInitialData();
+        } catch (err) {
+          errBox.textContent = err.message === 'password_too_short' ? t('pw_too_short_10') : err.message;
+          errBox.hidden = false;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -953,9 +1049,14 @@
           })
         });
         state.authToken = res.token || '';
+        state.csrfToken = res.csrfToken || '';
         await loadInitialData();
-      } catch {
-        errBox.textContent = t('login_error');
+      } catch (err) {
+        if (err.status === 429 || err.message === 'rate_limited') {
+          errBox.textContent = t('rate_limited_msg');
+        } else {
+          errBox.textContent = t('login_error');
+        }
         errBox.hidden = false;
       } finally {
         btn.disabled = false;
@@ -965,12 +1066,13 @@
     try {
       const sess = await apiRequest('session');
       if (sess.authenticated) {
+        state.csrfToken = sess.csrfToken || '';
         await loadInitialData();
       } else {
-        showLogin();
+        showLogin(Boolean(sess.setupRequired));
       }
     } catch {
-      showLogin();
+      showLogin(false);
     }
   }
 

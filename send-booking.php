@@ -129,7 +129,7 @@ $htmlBody = "<!DOCTYPE html>
 </html>";
 
 $encodedSubject = '=?UTF-8?B?' . base64_encode($subjectText) . '?=';
-$replyName = $name !== '' ? $name : $email;
+$replyName = preg_replace('/[<>:"\\\\]/', '', $name !== '' ? $name : $email);
 $headers = [
     'MIME-Version: 1.0',
     'Content-Type: text/html; charset=UTF-8',

@@ -69,7 +69,7 @@ AddDefaultCharset UTF-8
     Deny from all
 </FilesMatch>
 
-<FilesMatch "(package\.json|server\.js|\.git|\.env|\.md)$">
+<FilesMatch "(package\.json|server\.js|\.git|\.env|\.md|\.bak\.json)$">
     Order allow,deny
     Deny from all
 </FilesMatch>

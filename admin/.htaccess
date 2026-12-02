@@ -1,13 +1,15 @@
 Options -Indexes
+<IfModule mod_headers.c>
+    Header set X-Frame-Options "DENY"
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "no-referrer"
+    Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+</IfModule>
 <FilesMatch "^\.">
     Order allow,deny
     Deny from all
 </FilesMatch>
-<FilesMatch "^auth-template\.json$">
-    Order allow,deny
-    Deny from all
-</FilesMatch>
-<FilesMatch "\.(bak|log)$">
+<FilesMatch "\.(bak|log|tmp)$">
     Order allow,deny
     Deny from all
 </FilesMatch>

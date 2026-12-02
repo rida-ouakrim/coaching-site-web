@@ -15,9 +15,11 @@ dist/
 
 # Admin runtime secrets & uploaded backups
 admin/.admin-auth.json
+admin/.rate-limit.json
 content/site-overrides.bak.json
 assets/images/uploads/*
 !assets/images/uploads/.gitkeep
+!assets/images/uploads/.htaccess
 
 # OS files
 .DS_Store
