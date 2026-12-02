@@ -7788,7 +7788,7 @@ html[dir="rtl"] .problem-card-tag-float {
   display: flex !important;
   flex-direction: column !important;
   flex: 1 !important;
-  justify-content: space-between !important;
+  justify-content: flex-start !important;
 }
 
 .problem-card-topbar {
