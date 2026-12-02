@@ -1803,11 +1803,12 @@ img {
 /* Media Frame inside Method Card */
 .method-card-media {
   position: relative !important;
-  height: 220px !important;
+  aspect-ratio: 16 / 9 !important;
+  height: auto !important;
   margin: 1.15rem 1.15rem 0 1.15rem !important;
   border-radius: 16px !important;
   overflow: hidden !important;
-  background: #050A14 !important;
+  background: #071222 !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
@@ -1832,18 +1833,12 @@ img {
   pointer-events: none !important;
 }
 
-.method-card-media--diagram {
-  background: #F8FAFC !important;
-  padding: 0.65rem 0.85rem 2.15rem !important;
+.method-card-media--clean .method-card-media-overlay {
+  background: linear-gradient(180deg, transparent 65%, rgba(7, 18, 34, 0.55) 100%) !important;
 }
 
-.method-card-media--diagram .method-card-img {
-  object-fit: contain !important;
+.method-card-media--clean .method-card-img {
   filter: none !important;
-}
-
-.method-card-media--diagram .method-card-media-overlay {
-  display: none !important;
 }
 
 .method-brand-overlay {
