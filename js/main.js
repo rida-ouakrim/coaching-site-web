@@ -214,6 +214,75 @@ function validatePhone(phone) {
   return digitsOnly.length >= 6 && digitsOnly.length <= 18 && /^[\+]?[(]?[0-9]{1,4}[)]?[-\s\./0-9]*$/.test(phone.trim());
 }
 
+async function sendFormToMail(payload) {
+  // 1. Try native PHP endpoint on the web server first (send-booking.php)
+  try {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 12000) : null;
+    const phpRes = await fetch('send-booking.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller ? controller.signal : undefined
+    });
+    if (timer) clearTimeout(timer);
+
+    const contentType = phpRes.headers.get('content-type') || '';
+    if (phpRes.ok && contentType.includes('application/json')) {
+      const phpData = await phpRes.json();
+      if (phpData && phpData.ok) {
+        return true;
+      }
+    }
+  } catch (err) {
+    // PHP endpoint not available (e.g. static host / local Node preview) -> fall through to FormSubmit
+  }
+
+  // 2. Fallback: FormSubmit AJAX relay directly to info@jamalbouassiria.de
+  const isBooking = payload.form_type === 'booking';
+  const fsBody = isBooking
+    ? {
+        _subject: `Neue Terminanfrage: ${payload.name} (${payload.slot})`,
+        _replyto: payload.email,
+        _template: 'table',
+        _captcha: 'false',
+        Name: payload.name,
+        'Telefon / WhatsApp': payload.phone,
+        'E-Mail': payload.email,
+        Wunschzeit: payload.slot,
+        Beratungssprache: payload.language,
+        'Aktuelle Situation': payload.status,
+        Herausforderung: payload.challenge,
+        Startzeitraum: payload.timeline,
+        Notiz: payload.notes || '– Keine Angabe –',
+        'Website-Sprache': (payload.site_language || 'de').toUpperCase()
+      }
+    : {
+        _subject: `Neue Leitfaden-Anfrage: ${payload.name || payload.email}`,
+        _replyto: payload.email,
+        _template: 'table',
+        _captcha: 'false',
+        Vorname: payload.name || '– Keine Angabe –',
+        'E-Mail': payload.email,
+        'Website-Sprache': (payload.site_language || 'de').toUpperCase()
+      };
+
+  const fsRes = await fetch('https://formsubmit.co/ajax/info@jamalbouassiria.de', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(fsBody)
+  });
+
+  if (!fsRes.ok) {
+    throw new Error(`Mail relay HTTP ${fsRes.status}`);
+  }
+  const fsData = await fsRes.json();
+  if (fsData && (fsData.success === 'true' || fsData.success === true)) {
+    return true;
+  }
+  throw new Error('Mail relay rejected submission');
+}
+
 function initBookingFunnel() {
   const modal = document.getElementById('bookingModal');
   if (!modal) return;
@@ -402,7 +471,7 @@ function initBookingFunnel() {
     return true;
   }
 
-  function submitFunnel() {
+  async function submitFunnel() {
     if (isBookingSubmitting) return;
 
     // Security Check 1: Anti-Spam Honeypot Detection
@@ -422,9 +491,21 @@ function initBookingFunnel() {
     nextBtn.disabled = true;
     nextBtn.innerHTML = `<span>${getTranslation('funnel_submitting') || 'Wird übertragen...'}</span>`;
 
-    setTimeout(() => {
-      isBookingSubmitting = false;
-      nextBtn.disabled = false;
+    try {
+      await sendFormToMail({
+        form_type: 'booking',
+        name: bookingData.name,
+        phone: bookingData.phone,
+        email: bookingData.email,
+        slot: bookingData.slot,
+        language: bookingData.language,
+        status: bookingData.status,
+        challenge: bookingData.challenge,
+        timeline: bookingData.timeline,
+        notes: bookingData.notes,
+        site_language: currentSiteLanguage,
+        bot_trap: ''
+      });
 
       // Hide header and footer
       const modalHeader = modal.querySelector('.modal-header');
@@ -462,7 +543,15 @@ function initBookingFunnel() {
 
       const toastTpl = getTranslation('funnel_success_toast') || 'Vielen Dank, {name}! Deine Terminanfrage wurde erfolgreich vorgemerkt.';
       showToast(toastTpl.replace('{name}', escapeHtml(bookingData.name)), 'success');
-    }, 850);
+    } catch (err) {
+      console.error('Booking submission error:', err);
+      const submitLabel = getTranslation('funnel_submit_btn') || 'Termin jetzt verbindlich anfragen';
+      nextBtn.innerHTML = `<span>${submitLabel}</span> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`;
+      showToast(getTranslation('funnel_toast_err_send') || 'Übertragung fehlgeschlagen. Bitte schreibe direkt an info@jamalbouassiria.de.', 'warning');
+    } finally {
+      isBookingSubmitting = false;
+      nextBtn.disabled = false;
+    }
   }
 }
 
@@ -497,7 +586,7 @@ function initLeadModal() {
   if (form) {
     let isLeadSubmitting = false;
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (isLeadSubmitting) return;
 
@@ -529,18 +618,29 @@ function initLeadModal() {
         submitBtn.innerHTML = `<span>${getTranslation('lead_submitting') || 'Wird gesendet...'}</span>`;
       }
 
-      setTimeout(() => {
-        isLeadSubmitting = false;
+      try {
+        await sendFormToMail({
+          form_type: 'lead',
+          name,
+          email,
+          site_language: currentSiteLanguage,
+          bot_trap: ''
+        });
+
         closeModal(modal);
+        form.reset();
+        const toastTpl = getTranslation('lead_success_toast') || 'Erfolg! Der Leitfaden wurde an {email} gesendet.';
+        showToast(toastTpl.replace('{email}', escapeHtml(email)), 'success');
+      } catch (err) {
+        console.error('Lead form error:', err);
+        showToast(getTranslation('funnel_toast_err_send') || 'Übertragung fehlgeschlagen. Bitte schreibe direkt an info@jamalbouassiria.de.', 'warning');
+      } finally {
+        isLeadSubmitting = false;
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.innerHTML = originalBtnHtml;
         }
-        form.reset();
-
-        const toastTpl = getTranslation('lead_success_toast') || 'Erfolg! Der Leitfaden wurde an {email} gesendet.';
-        showToast(toastTpl.replace('{email}', escapeHtml(email)), 'success');
-      }, 750);
+      }
     });
   }
 }
@@ -1264,6 +1364,7 @@ const I18N = {
     funnel_toast_err_name: "Bitte gib deinen vollen Namen ein.",
     funnel_toast_err_phone: "Bitte gib eine gültige Telefonnummer ein.",
     funnel_toast_err_email: "Bitte gib eine gültige E-Mail-Adresse ein.",
+    funnel_toast_err_send: "Übertragung fehlgeschlagen. Bitte schreibe direkt an info@jamalbouassiria.de.",
     funnel_submitting: "Wird übertragen...",
     funnel_summary_name: "Name",
     funnel_summary_phone: "Telefon",
@@ -1693,6 +1794,7 @@ const I18N = {
     funnel_toast_err_name: "يرجى إدخال اسمك الكامل.",
     funnel_toast_err_phone: "يرجى إدخال رقم هاتف صحيح.",
     funnel_toast_err_email: "يرجى إدخال بريد إلكتروني صحيح.",
+    funnel_toast_err_send: "تعذر إرسال الطلب حالياً. يرجى المحاولة مرة أخرى أو مراسلتنا مباشرة على info@jamalbouassiria.de.",
     funnel_submitting: "جارٍ الإرسال...",
     funnel_summary_name: "الاسم",
     funnel_summary_phone: "الهاتف",
