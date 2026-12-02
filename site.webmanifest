@@ -9,13 +9,13 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "assets/images/favicon-192x192.png",
+      "src": "assets/images/brand-favicon-192.png?v=mobile_logo_v6",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "assets/images/favicon-512x512.png",
+      "src": "assets/images/brand-favicon-512.png?v=mobile_logo_v6",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
