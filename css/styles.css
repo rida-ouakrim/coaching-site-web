@@ -2450,7 +2450,7 @@ html[dir="rtl"] .transformation-pillar-tag {
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
-  object-position: center 20% !important;
+  object-position: center !important;
   filter: brightness(0.92) contrast(1.06) !important;
   transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease !important;
 }
@@ -2584,7 +2584,7 @@ html[dir="rtl"] .module-principle-tag {
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
-  object-position: center 25% !important;
+  object-position: center 45% !important;
   filter: brightness(0.92) contrast(1.06) !important;
   transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
