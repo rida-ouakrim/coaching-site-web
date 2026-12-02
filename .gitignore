@@ -13,6 +13,12 @@ logo 1.png
 dist/
 *.zip
 
+# Admin runtime secrets & uploaded backups
+admin/.admin-auth.json
+content/site-overrides.bak.json
+assets/images/uploads/*
+!assets/images/uploads/.gitkeep
+
 # OS files
 .DS_Store
 Thumbs.db

@@ -42,6 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initScrollReveal();
   initNavbar();
   initLanguageSwitcher();
+  initSiteContentOverrides();
   initHeroBackgroundSlider();
   initCounters();
   initFAQ();
@@ -50,6 +51,87 @@ document.addEventListener('DOMContentLoaded', () => {
   initLegalModals();
   initSmoothScroll();
 });
+
+async function initSiteContentOverrides() {
+  try {
+    const res = await fetch(`content/site-overrides.json?v=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data || typeof data !== 'object') return;
+
+    if (data.texts && typeof data.texts === 'object') {
+      if (data.texts.de && typeof data.texts.de === 'object' && I18N.de) {
+        Object.assign(I18N.de, data.texts.de);
+      }
+      if (data.texts.ar && typeof data.texts.ar === 'object' && I18N.ar) {
+        Object.assign(I18N.ar, data.texts.ar);
+      }
+      if (typeof window.refreshLanguageView === 'function') {
+        window.refreshLanguageView();
+      }
+    }
+
+    if (data.images && typeof data.images === 'object') {
+      const stamp = data.updatedAt ? `?v=${encodeURIComponent(data.updatedAt)}` : '';
+      Object.entries(data.images).forEach(([slot, rawPath]) => {
+        if (!rawPath) return;
+        const resolvedUrl = new URL(rawPath + (rawPath.includes('?') ? '' : stamp), window.location.href).href;
+        document.querySelectorAll(`[data-img-slot="${slot}"]`).forEach(el => {
+          if (el.tagName === 'IMG') {
+            el.src = resolvedUrl;
+          } else {
+            el.style.backgroundImage = `url('${resolvedUrl}')`;
+          }
+        });
+        if (slot === 'hero_bg_1') document.documentElement.style.setProperty('--hero-mobile-bg-1', `url('${resolvedUrl}')`);
+        if (slot === 'hero_bg_2') document.documentElement.style.setProperty('--hero-mobile-bg-2', `url('${resolvedUrl}')`);
+        if (slot === 'hero_bg_3') document.documentElement.style.setProperty('--hero-mobile-bg-3', `url('${resolvedUrl}')`);
+      });
+    }
+
+    if (data.kpis && typeof data.kpis === 'object') {
+      Object.entries(data.kpis).forEach(([kpiKey, val]) => {
+        const cleanNum = parseInt(String(val).replace(/\D+/g, ''), 10);
+        if (!Number.isFinite(cleanNum)) return;
+        document.querySelectorAll(`[data-kpi-key="${kpiKey}"]`).forEach(el => {
+          const suffix = el.getAttribute('data-suffix') || '';
+          el.setAttribute('data-target', String(cleanNum));
+          el.textContent = cleanNum.toLocaleString('de-DE') + suffix;
+        });
+      });
+    }
+
+    if (data.contact && typeof data.contact === 'object') {
+      if (data.contact.phone) {
+        const telHref = 'tel:' + String(data.contact.phone).replace(/[^+\d]/g, '');
+        document.querySelectorAll('[data-contact="phone"]').forEach(el => {
+          el.href = telHref;
+          el.textContent = data.contact.phone;
+        });
+        document.querySelectorAll('[data-contact="phone-href"]').forEach(el => {
+          el.href = telHref;
+        });
+        document.querySelectorAll('[data-contact="phone-drawer"]').forEach(el => {
+          el.href = telHref;
+          el.textContent = `Anrufen: ${data.contact.phone}`;
+        });
+      }
+      if (data.contact.email) {
+        document.querySelectorAll('[data-contact="email"]').forEach(el => {
+          el.href = `mailto:${data.contact.email}`;
+          el.textContent = data.contact.email;
+        });
+      }
+      if (data.contact.address) {
+        document.querySelectorAll('[data-contact="address"]').forEach(el => {
+          el.textContent = data.contact.address;
+        });
+      }
+    }
+  } catch (err) {
+    // Non-blocking: static defaults remain active if overrides file is unavailable
+  }
+}
 
 /* ==========================================================================
    0. HERO BACKGROUND AUTOMATED SLIDER (CONTINUOUS CINEMATIC DISSOLVE)
@@ -1842,6 +1924,8 @@ function initLanguageSwitcher() {
       setLanguage(targetLang);
     });
   });
+
+  window.refreshLanguageView = () => setLanguage(currentSiteLanguage);
 
   // Restore preferred language
   try {

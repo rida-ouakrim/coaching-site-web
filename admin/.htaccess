@@ -1,0 +1,13 @@
+Options -Indexes
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+<FilesMatch "^auth-template\.json$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+<FilesMatch "\.(bak|log)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>

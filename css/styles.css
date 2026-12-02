@@ -849,15 +849,15 @@ img {
   }
 
   .hero-bg-slide:nth-child(1) {
-    background-image: url('../assets/images/jamal_real_outdoor_mobile.jpg') !important;
+    background-image: var(--hero-mobile-bg-1, url('../assets/images/jamal_real_outdoor_mobile.jpg')) !important;
   }
 
   .hero-bg-slide:nth-child(2) {
-    background-image: url('../assets/images/jamal_real_blue_mobile.jpg') !important;
+    background-image: var(--hero-mobile-bg-2, url('../assets/images/jamal_real_blue_mobile.jpg')) !important;
   }
 
   .hero-bg-slide:nth-child(3) {
-    background-image: url('../assets/images/jamal_real_street_mobile.jpg') !important;
+    background-image: var(--hero-mobile-bg-3, url('../assets/images/jamal_real_street_mobile.jpg')) !important;
   }
 }
 
