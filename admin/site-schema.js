@@ -149,7 +149,7 @@ window.ADMIN_SCHEMA = {
     { slot: "gallery_17", section: "einblicke", defaultSrc: "assets/images/gallery/gallery_17_praktikanten.jpg?v=2", labelFr: "Einblicke 15 · Praktikanten in Deutschland", labelDe: "Einblicke 15 · Praktikanten in Deutschland" },
     { slot: "gallery_18", section: "einblicke", defaultSrc: "assets/images/gallery/gallery_18_buero_marokko.jpg", labelFr: "Einblicke 16 · Unser Büro in Marokko", labelDe: "Einblicke 16 · Unser Büro in Marokko" },
     { slot: "gallery_19", section: "einblicke", defaultSrc: "assets/images/gallery/gallery_19_author.jpg?v=2", labelFr: "Einblicke 17 · Autor & Magazin-Herausgeber", labelDe: "Einblicke 17 · Autor & Magazin-Herausgeber" },
-    { slot: "gallery_20", section: "einblicke", defaultSrc: "assets/images/jamal_studio_seated_opt.jpg", labelFr: "Einblicke 18 · Eigenes Medienstudio", labelDe: "Einblicke 18 · Eigenes Medienstudio" },
+    { slot: "gallery_20", section: "einblicke", defaultSrc: "assets/images/jamal_studio_seated_opt.jpg?v=2", labelFr: "Einblicke 18 · Eigenes Medienstudio", labelDe: "Einblicke 18 · Eigenes Medienstudio" },
 
     { slot: "method_1", section: "method_pillars", defaultSrc: "assets/images/method_pareto_focus.jpg?v=3", labelFr: "Méthode 01 · Das Pareto-Prinzip", labelDe: "Methode 01 · Das Pareto-Prinzip" },
     { slot: "method_2", section: "method_pillars", defaultSrc: "assets/images/method_action_launch.jpg?v=3", labelFr: "Méthode 02 · Machen statt warten", labelDe: "Methode 02 · Machen statt warten" },
