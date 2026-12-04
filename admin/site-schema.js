@@ -132,7 +132,7 @@ window.ADMIN_SCHEMA = {
     { slot: "germany_success_bg", section: "problem_about", defaultSrc: "assets/images/germany_success_bg.jpg", labelFr: "Image de fond « Die Perspektive » & « CTA Final »", labelDe: "Hintergrundbild „Die Perspektive“ & „Abschluss-CTA“" },
     { slot: "about_portrait", section: "problem_about", defaultSrc: "assets/images/jamal_portrait_optimized.jpg", labelFr: "Portrait Dr. Jamal (Section « Über Dr. Jamal »)", labelDe: "Portrait Dr. Jamal („Über Dr. Jamal“)" },
 
-    { slot: "gallery_01", section: "einblicke", defaultSrc: "assets/images/gallery/gallery_01_fussballstars.jpg", labelFr: "Einblicke 01 · Gemeinsam mit Fußballstars", labelDe: "Einblicke 01 · Gemeinsam mit Fußballstars" },
+    { slot: "gallery_01", section: "einblicke", defaultSrc: "assets/images/gallery/gallery_01_fussballstars.jpg?v=2", labelFr: "Einblicke 01 · Gemeinsam mit Fußballstars", labelDe: "Einblicke 01 · Gemeinsam mit Fußballstars" },
     { slot: "gallery_02", section: "einblicke", defaultSrc: "assets/images/gallery/gallery_02_ailton.jpg", labelFr: "Einblicke 02 · Referenzen (Ailton)", labelDe: "Einblicke 02 · Referenzen (Ailton)" },
     { slot: "gallery_03", section: "einblicke", defaultSrc: "assets/images/gallery/gallery_03_valdez.jpg", labelFr: "Einblicke 03 · Mit Nelson Valdez", labelDe: "Einblicke 03 · Mit Nelson Valdez" },
     { slot: "gallery_04", section: "einblicke", defaultSrc: "assets/images/gallery/gallery_04_raffael.jpg?v=2", labelFr: "Einblicke 04 · Besuch bei Rafael Caetano de Araújo", labelDe: "Einblicke 04 · Besuch bei Rafael Caetano de Araújo" },
@@ -430,7 +430,8 @@ window.ADMIN_SCHEMA = {
             { key: "reason_tag_7", labelFr: "Avantage 07 · Badge", labelDe: "Vorteil 07 · Badge" },
             { key: "reason_title_7", labelFr: "Avantage 07 · Titre (Partie 1)", labelDe: "Vorteil 07 · Titel Teil 1" },
             { key: "reason_title_7_gold", labelFr: "Avantage 07 · Titre (Partie colorée)", labelDe: "Vorteil 07 · Titel Teil 2" },
-            { key: "reason_desc_7", labelFr: "Avantage 07 · Texte", labelDe: "Vorteil 07 · Text", multiline: true }
+            { key: "reason_desc_7", labelFr: "Avantage 07 · Texte", labelDe: "Vorteil 07 · Text", multiline: true },
+            { key: "chip_father_five", labelFr: "Avantage 07 · 4e badge (« Père de 5 enfants »)", labelDe: "Vorteil 07 · 4. Tag („Selbst Vater von 5 Kindern“)" }
           ]
         }
       ]
@@ -443,20 +444,20 @@ window.ADMIN_SCHEMA = {
       descFr: "Vos 4 domaines d'expertise et vos 4 compteurs chiffrés",
       descDe: "Die 4 Fachgebiete und Ihre 4 Kennzahlen",
       kpis: [
-        { key: "kpi_1", defaultVal: "7000", labelFr: "Chiffre 1 (ex: 7000 pour 7.000+)", labelDe: "Zahl 1 (z.B. 7000 für 7.000+)" },
-        { key: "kpi_2", defaultVal: "20", labelFr: "Chiffre 2 (ex: 20 pour 20+)", labelDe: "Zahl 2 (z.B. 20 für 20+)" },
-        { key: "kpi_3", defaultVal: "5000", labelFr: "Chiffre 3 (ex: 5000 pour 5.000+)", labelDe: "Zahl 3 (z.B. 5000 für 5.000+)" },
+        { key: "kpi_3", defaultVal: "1000", labelFr: "Chiffre 3 (ex: 1000 pour 1.000+)", labelDe: "Zahl 3 (z.B. 1000 für 1.000+)" },
         { key: "kpi_4", defaultVal: "4", labelFr: "Chiffre 4 (ex: 4 pour 4+)", labelDe: "Zahl 4 (z.B. 4 für 4+)" }
       ],
       groups: [
         {
-          titleFr: "Libellés des chiffres clés (KPI)",
-          titleDe: "Beschriftungen der Kennzahlen",
+          titleFr: "Textes & libellés des chiffres clés (KPI)",
+          titleDe: "Texte & Beschriftungen der Kennzahlen",
           fields: [
-            { key: "kpi_1", labelFr: "Libellé chiffre 1", labelDe: "Text zu Zahl 1" },
-            { key: "kpi_2", labelFr: "Libellé chiffre 2", labelDe: "Text zu Zahl 2" },
-            { key: "kpi_3", labelFr: "Libellé chiffre 3", labelDe: "Text zu Zahl 3" },
-            { key: "kpi_4", labelFr: "Libellé chiffre 4", labelDe: "Text zu Zahl 4" }
+            { key: "kpi_val_1", labelFr: "Bloc 1 · Grande mention", labelDe: "Feld 1 · Große Angabe" },
+            { key: "kpi_1", labelFr: "Bloc 1 · Description dessous", labelDe: "Feld 1 · Beschriftung darunter", multiline: true },
+            { key: "kpi_val_2", labelFr: "Bloc 2 · Grande mention", labelDe: "Feld 2 · Große Angabe" },
+            { key: "kpi_2", labelFr: "Bloc 2 · Description dessous", labelDe: "Feld 2 · Beschriftung darunter" },
+            { key: "kpi_3", labelFr: "Bloc 3 · Libellé (1.000+)", labelDe: "Feld 3 · Beschriftung (1.000+)" },
+            { key: "kpi_4", labelFr: "Bloc 4 · Libellé (4+)", labelDe: "Feld 4 · Beschriftung (4+)" }
           ]
         },
         {
