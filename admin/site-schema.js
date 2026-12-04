@@ -136,7 +136,7 @@ window.ADMIN_SCHEMA = {
     { slot: "gallery_02", section: "einblicke", defaultSrc: "assets/images/gallery/gallery_02_ailton.jpg", labelFr: "Einblicke 02 · Referenzen (Ailton)", labelDe: "Einblicke 02 · Referenzen (Ailton)" },
     { slot: "gallery_03", section: "einblicke", defaultSrc: "assets/images/gallery/gallery_03_valdez.jpg", labelFr: "Einblicke 03 · Mit Nelson Valdez", labelDe: "Einblicke 03 · Mit Nelson Valdez" },
     { slot: "gallery_04", section: "einblicke", defaultSrc: "assets/images/gallery/gallery_04_raffael.jpg?v=2", labelFr: "Einblicke 04 · Besuch bei Rafael Caetano de Araújo", labelDe: "Einblicke 04 · Besuch bei Rafael Caetano de Araújo" },
-    { slot: "gallery_05", section: "einblicke", defaultSrc: "assets/images/gallery/gallery_05_medizin.jpg", labelFr: "Einblicke 05 · Referenzen im Medizin-Bereich", labelDe: "Einblicke 05 · Referenzen im Medizin-Bereich" },
+    { slot: "gallery_05", section: "einblicke", defaultSrc: "assets/images/gallery/gallery_05_medizin.jpg?v=2", labelFr: "Einblicke 05 · Referenzen im Medizin-Bereich", labelDe: "Einblicke 05 · Referenzen im Medizin-Bereich" },
     { slot: "gallery_06", section: "einblicke", defaultSrc: "assets/images/gallery/gallery_06_yilmaz.jpg", labelFr: "Einblicke 06 · Treffen mit Cevdet Yılmaz", labelDe: "Einblicke 06 · Treffen mit Cevdet Yılmaz" },
     { slot: "gallery_07", section: "einblicke", defaultSrc: "assets/images/gallery/gallery_07_alami.jpg", labelFr: "Einblicke 07 · Bei meinem Mentor Dr. Ahmed Alami", labelDe: "Einblicke 07 · Bei meinem Mentor Dr. Ahmed Alami" },
     { slot: "gallery_08", section: "einblicke", defaultSrc: "assets/images/gallery/gallery_08_kreuter.jpg", labelFr: "Einblicke 08 · Mit Dirk Kreuter", labelDe: "Einblicke 08 · Mit Dirk Kreuter" },
